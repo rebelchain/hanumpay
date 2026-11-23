@@ -196,14 +196,7 @@ export default function LandingPage() {
 
               <Reveal delay={0.14} y={18}>
                 <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
-                  <LaunchButton href="/stage" label="Launch Live Simulator" variant="dark" />
-                  <Link
-                    href="/app/dashboard"
-                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#151619] underline decoration-[#151619]/35 underline-offset-4 transition-colors hover:decoration-[#151619] whitespace-nowrap"
-                  >
-                    <span>Open merchant dashboard</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <LaunchButton href="/app" label="Open App" variant="dark" />
                 </div>
               </Reveal>
 
@@ -471,14 +464,7 @@ export default function LandingPage() {
             </h2>
 
             <div className="mt-10 flex flex-wrap items-center gap-5 sm:gap-6">
-              <LaunchButton href="/stage" label="Launch Live Simulator" variant="light" />
-              <Link
-                href="/app/dashboard"
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white whitespace-nowrap"
-              >
-                <span>Open merchant dashboard</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              <LaunchButton href="/app" label="Open App" variant="light" />
             </div>
           </Reveal>
         </div>

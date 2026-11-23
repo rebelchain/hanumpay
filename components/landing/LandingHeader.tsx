@@ -10,7 +10,7 @@ import { CONTAINER } from './section';
 
 const MOBILE_APP_LINKS = [
   { href: '/app', label: 'Open App' },
-  { href: '/stage', label: '2-Phone Simulator' },
+  { href: '/stage', label: 'Try Demo · 2-Phone Simulator' },
 ];
 
 export function LandingHeader() {
@@ -89,8 +89,15 @@ export function LandingHeader() {
             </a>
           </nav>
 
-          {/* Right actions: single focal Open App pill CTA (white -> smooth black on hover) + mobile menu trigger */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right actions: clean Try Demo link + standout Open App pill CTA + mobile menu trigger */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <Link
+              href="/stage"
+              className="hidden sm:inline-flex items-center px-2.5 py-1.5 text-[13.5px] font-medium text-[#151619]/80 hover:text-[#151619] underline decoration-transparent hover:decoration-[#151619]/40 underline-offset-4 transition-all duration-200 whitespace-nowrap"
+            >
+              Try Demo
+            </Link>
+
             <Link
               href="/app"
               className={`group inline-flex items-center justify-center gap-1.5 rounded-full bg-white text-[#151619] px-3.5 sm:px-4.5 py-2 text-[12.5px] sm:text-[13.5px] font-semibold tracking-[-0.01em] whitespace-nowrap min-h-[38px] sm:min-h-[40px] border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[#151619] hover:text-white hover:border-[#151619] hover:shadow-[0_8px_22px_rgb(21_22_25/0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#151619] focus-visible:ring-offset-2 ${
