@@ -1,0 +1,23 @@
+{
+  "transactions": [
+    {
+      "rpc": "https://rpc-test.qday.info"
+    },
+    {
+      "rpc": "https://rpc-test.qday.info"
+    },
+    {
+      "rpc": "https://rpc-test.qday.info"
+    },
+    {
+      "rpc": "https://rpc-test.qday.info"
+    },
+    {
+      "rpc": "https://rpc-test.qday.info"
+    },
+    {
+      "rpc": "https://rpc-test.qday.info"
+    }
+  ],
+  "recovery_generation": "0x0a3204442ad90e53a3e8a937442847fc1c09619f6f7a5fdab6da93ba9b551eba"
+}
