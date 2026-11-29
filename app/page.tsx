@@ -9,6 +9,7 @@ import {
   TUSD8_CONTRACT,
 } from '@/lib/qday-constants';
 import { LandingHeader } from '@/components/landing/LandingHeader';
+import { HanumPayBrand } from '@/components/HanumPayBrand';
 import { HeroCreditCalculator } from '@/components/landing/HeroCreditCalculator';
 import { LiveTicker } from '@/components/landing/LiveTicker';
 import { CreditRuler } from '@/components/landing/CreditRuler';
@@ -195,14 +196,7 @@ export default function LandingPage() {
 
               <Reveal delay={0.14} y={18}>
                 <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
-                  <LaunchButton href="/stage" label="Launch Live Simulator" variant="dark" />
-                  <Link
-                    href="/app/dashboard"
-                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#151619] underline decoration-[#151619]/35 underline-offset-4 transition-colors hover:decoration-[#151619] whitespace-nowrap"
-                  >
-                    <span>Open merchant dashboard</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <LaunchButton href="/app" label="Open App" variant="dark" />
                 </div>
               </Reveal>
 
@@ -470,14 +464,7 @@ export default function LandingPage() {
             </h2>
 
             <div className="mt-10 flex flex-wrap items-center gap-5 sm:gap-6">
-              <LaunchButton href="/stage" label="Launch Live Simulator" variant="light" />
-              <Link
-                href="/app/dashboard"
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white whitespace-nowrap"
-              >
-                <span>Open merchant dashboard</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              <LaunchButton href="/app" label="Open App" variant="light" />
             </div>
           </Reveal>
         </div>
@@ -535,12 +522,7 @@ export default function LandingPage() {
           className={`${CONTAINER} grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_1fr_1fr_1fr]`}
         >
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-            <Link
-              href="/"
-              className="text-[19px] font-semibold tracking-[-0.04em] text-[#151619]"
-            >
-              hanumpay
-            </Link>
+            <HanumPayBrand href="/" variant="light" size={30} alwaysShowText label="hanumpay" />
             <p className="mt-3 max-w-[30ch] text-[14px] leading-[1.6] text-[#5C6260]">
               Contract-bounded working capital and ERC-8004 supplier rails for MSMEs on QDay Aevum Testnet.
             </p>
