@@ -1,0 +1,35 @@
+name: Verify HanumPay
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  foundry-contracts:
+    name: Foundry Unit, Fuzz & Negative Control
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
+      - name: Run Foundry unit, fuzz (1000 runs), and negative-control suite
+        working-directory: contracts
+        run: forge test -vv --fuzz-runs 1000
+
+  web-build-and-hygiene:
+    name: Repo Hygiene & Next.js Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run repository hygiene guard
+        run: node scripts/check-hygiene.mjs
+      - name: Run production Next.js build
+        run: npm run build

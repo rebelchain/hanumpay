@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BookOpen,
+  Bot,
   FileCheck2,
   Landmark,
   LayoutDashboard,
@@ -36,6 +37,7 @@ const NAV_GROUPS = [
   {
     label: 'Suppliers & Pool',
     items: [
+      { href: '/app/restock', label: 'x402 Restock Agent', icon: Bot },
       { href: '/app/identitas', label: 'Pay & Verify', icon: ShieldCheck },
       { href: '/app/pool', label: 'Community Pool', icon: Landmark },
     ],
