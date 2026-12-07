@@ -11,7 +11,8 @@ This document explicitly separates what runs live today from what is simulated, 
 
 ## What is simulated or illustrative
 
-- **Zero-Wallet Demo Mode on `/app/restock`:** Uses seeded merchant/supplier data and deterministic TypeScript mirroring of `AgentSessionVault.sol` so judges can test the 60-second demo path immediately without a wallet. Every demo response and UI banner is explicitly labeled `Zero-Wallet Demo Mode (Illustrative)`.
+- **App-Layer Staff RBAC (`/app/staff`) & Mode Kasir:** Role-based access between Owner, Manager, and Kasir is enforced at the web application layer (UI/session scoping). On-chain settlement in `SalesLedger.sol` currently binds to one `shop` address per merchant, while autonomous agent spending bounds are enforced on-chain per session key in `AgentSessionVault.sol`.
+- **Zero-Wallet Demo Mode on `/app/restock` and `/app/supplier`:** Uses seeded merchant/supplier data and deterministic TypeScript mirroring of `AgentSessionVault.sol` so judges can test the 60-second two-sided x402 demo path immediately without a wallet. Every demo response and UI banner is explicitly labeled `Zero-Wallet Demo Mode (Illustrative)`.
 - **QRIS bank acquiring:** Real Indonesian Rupiah QRIS bank acquiring (BI-SNAP webhooks and licensed IDR on/off-ramps) is simulated by the backend relayer using its `tUSD8` test reserve.
 - **Testnet stablecoin (`tUSD8`) vs `IDRX`:** Domestic retail payments in Indonesia require Rupiah (`IDR`) settlement under Bank Indonesia rules. Because QDay Aevum Testnet provides `tUSD8`, this MVP settles in `tUSD8` with Rupiah equivalents displayed at the counter; `IDRX` migration is a post-hackathon upgrade.
 
