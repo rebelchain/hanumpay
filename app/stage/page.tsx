@@ -23,6 +23,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { HanumPayBrand } from '@/components/HanumPayBrand';
+import { StageX402SandboxCard } from '@/components/StageX402SandboxCard';
 import VerifiableReceiptModal from '@/components/VerifiableReceiptModal';
 import { backendUrl } from '@/lib/backend';
 import { validateProposalAgainstContract } from '@/lib/hanumpay-engine';
@@ -1246,6 +1247,9 @@ function InteractiveStageContent() {
                 <ArrowRight className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
               </button>
             </div>
+
+            {/* Zero-Wallet HTTP x402 & Session Vault Sandbox (Isolated inside /stage) */}
+            <StageX402SandboxCard />
 
             {/* Clear Role Separation: Why AI + Solidity + ERC-8004 */}
             <div className="bg-white border border-[#E2E7E4] rounded-2xl p-5 space-y-2.5 text-xs">
