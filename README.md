@@ -6,11 +6,34 @@
 
 **Revenue-backed `tUSD8` working capital and a contract-bounded HTTP `x402` autonomous restock agent for micro-merchants on QDay Aevum Testnet.** HanumPay turns daily QR sales into verifiable on-chain cashflow with zero merchant gas fees, unlocks working capital capped in Solidity (`<= 10%` of 30-day revenue, `$500` max, `5%` flat fee), and lets an AI Restock Agent pay ERC-8004 verified wholesale suppliers via HTTP `402 Payment Required` inside a strict `AgentSessionVault` with per-tx caps, daily budgets, expiry, and an instant merchant kill switch.
 
-[Live App (Chain 44005)](https://hanumpay.vercel.app/app/dashboard) · [2-Phone Sandbox (/stage)](https://hanumpay.vercel.app/stage) · [Proof Ledger](PROOF.md) · [Honest Limits](LIMITS.md) · [Threat Model](THREAT_MODEL.md) · [QDay Explorer](https://explorer-test.qday.info)
+[Live App (Chain 44005)](https://hanumpay.vercel.app/app/dashboard) · [2-Phone Sandbox (/stage)](https://hanumpay.vercel.app/stage) · [GitBook Docs](https://rebelxyz.gitbook.io/hanumpay) · [Proof Ledger](PROOF.md) · [Honest Limits](LIMITS.md) · [QDay Explorer](https://explorer-test.qday.info)
 
-![HanumPay Merchant Overview](docs/media/meet-hanumpay.png)
+![HanumPay: Revenue-backed tUSD8 working capital and contract-bounded HTTP x402 autonomous restock agent on QDay Aevum Chain 44005](docs/media/meet-hanumpay-v2.jpg)
 
-[Why](#why) · [How it works](#how-it-works) · [Verify it yourself](#verify-it-yourself) · [Check by criterion](#check-by-criterion) · [Architecture](#architecture) · [Prior art](#prior-art) · [What is real today](#what-is-real-today) · [Local setup](#local-setup)
+## Judge quickstart (60-second test)
+
+Choose the fastest path to verify HanumPay:
+
+1. **Zero-wallet browser test (30 seconds, no login):** Open [hanumpay.vercel.app/stage](https://hanumpay.vercel.app/stage). Run a gasless QR sale, test the Gemini AI behavioral audit, then scroll to **HTTP x402 Session Sandbox** to trigger a `$0.50 tUSD8` restock (`402 -> Vault -> 200 OK`), block a `$50` prompt-injection attack (`ExceedsPerTxCap`, `0.00 tUSD8` moved), and lock the session with the **Kill Switch**.
+2. **One-command live Chain `44005` + x402 verification (15 seconds):**
+   ```bash
+   cd contracts && forge test -vv --fuzz-runs 1000 && cd ..
+   bash scripts/verify.sh
+   ```
+   Confirms `17/17` Foundry tests (`2,000` fuzz runs + `VulnerableSessionVault` negative control) and `9/9` live checks against QDay Aevum RPC (`0xabe5`), deployed `AgentSessionVault` (`0x3b27...489F`), Official Aevum ERC-8004 (`0xF45E...36Be`), and real `HTTP 402` enforcement.
+3. **100% live MetaMask on-chain test (QDay Aevum Chain `44005`):** Claim `1 tQDAY` + `5 tUSD8` from [faucet.qday.info/en](https://faucet.qday.info/en), open [hanumpay.vercel.app/app/restock](https://hanumpay.vercel.app/app/restock), connect MetaMask on Chain `44005`, select the live on-chain verified supplier `Toko Berkah Malang`, approve `tUSD8`, mint a real scoped session, run a live `HTTP 402 -> Chain 44005 tx -> HTTP 200` settlement, probe real `eth_call` reverts on QDay RPC, and switch roles via the sidebar **Role View** dropdown (`Owner`, `Kasir`, `Supplier`, `LP`).
+
+## Contents
+
+- [Judge quickstart (60-second test)](#judge-quickstart-60-second-test)
+- [Why](#why)
+- [How it works](#how-it-works)
+- [Verify it yourself](#verify-it-yourself)
+- [Check by criterion](#check-by-criterion)
+- [Architecture](#architecture)
+- [Prior art](#prior-art)
+- [What is real today](#what-is-real-today)
+- [Local setup](#local-setup)
 
 ---
 
