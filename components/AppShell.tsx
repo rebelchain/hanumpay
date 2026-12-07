@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
   Bot,
+  Check,
+  ChevronsUpDown,
   FileCheck2,
   Landmark,
   LayoutDashboard,
@@ -110,6 +112,13 @@ const ROLE_NAV_GROUPS: Record<
 
 const ROLE_SWITCH_ORDER: HanumRole[] = ['owner', 'kasir', 'supplier', 'investor'];
 
+const ROLE_DESCRIPTIONS: Record<HanumRole, string> = {
+  owner: 'Shop balance, credit & x402 vault',
+  kasir: 'Restricted POS cashier only',
+  supplier: 'ERC-8004 & x402 order inbox',
+  investor: 'Community pool & 5% yield',
+};
+
 const MOBILE_TABS = [
   { href: '/app/dashboard', label: 'Home', icon: LayoutDashboard },
   { href: '/kasir', label: 'Cashier', icon: Smartphone },
@@ -134,8 +143,9 @@ export default function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { role, setRole } = useHanumRole();
+  const { role, roleMeta, setRole } = useHanumRole();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [togglingPause, setTogglingPause] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -143,6 +153,7 @@ export default function AppShell({
 
   function handleSwitchRole(nextRole: HanumRole) {
     setRole(nextRole);
+    setRoleMenuOpen(false);
     setMobileOpen(false);
     router.push(ROLE_DIRECTORY[nextRole].defaultRoute);
   }
@@ -173,9 +184,10 @@ export default function AppShell({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#151619] text-white px-4 py-5">
-      <div className="min-h-0 overflow-y-auto pr-0.5">
-        <div className="flex items-center justify-between px-2 pb-5 border-b border-white/10">
+    <div className="flex h-full flex-col bg-[#151619] text-white px-4 py-5">
+      {/* Pinned Header + Linear-Style Role Switcher (Never Crowded by Scrollbar) */}
+      <div className="shrink-0">
+        <div className="flex items-center justify-between px-1.5 pb-4 border-b border-white/10">
           <HanumPayBrand href="/" variant="dark" size={30} alwaysShowText />
           <button
             type="button"
@@ -187,35 +199,66 @@ export default function AppShell({
           </button>
         </div>
 
-        {/* 1-Click 4-Role Switcher (Figma Multi-Role Workspace) */}
-        <div className="mt-4 rounded-xl border border-[#2A2C30] bg-[#1D1F23] p-2">
-          <p className="px-1.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#9AA09D]">
-            Active Role View
-          </p>
-          <div className="grid grid-cols-2 gap-1" data-testid="role-switcher">
-            {ROLE_SWITCH_ORDER.map((r) => {
-              const meta = ROLE_DIRECTORY[r];
-              const isCurrent = role === r;
-              return (
-                <button
-                  key={r}
-                  type="button"
-                  data-testid={`role-btn-${r}`}
-                  onClick={() => handleSwitchRole(r)}
-                  className={`rounded-lg px-2 py-1.5 text-left text-[11px] font-medium transition-colors cursor-pointer ${
-                    isCurrent
-                      ? 'bg-[#9FE8C3] text-[#151619] font-semibold'
-                      : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
-                  }`}
-                >
-                  {meta.shortTag}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {/* Compact Pinned Role Switcher Dropdown */}
+        <div className="relative mt-3.5" data-testid="role-switcher">
+          <button
+            type="button"
+            data-testid="role-switcher-trigger"
+            onClick={() => setRoleMenuOpen((open) => !open)}
+            aria-expanded={roleMenuOpen}
+            className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#2A2C30] bg-[#1D1F23] px-3 py-2.5 text-left transition-colors hover:border-[#3A3D42] hover:bg-[#23262B] cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#9FE8C3]" />
+              <span className="min-w-0">
+                <span className="block text-[10px] font-medium uppercase tracking-wider text-[#9AA09D] leading-none">
+                  Role View
+                </span>
+                <span className="mt-1 block truncate text-[12.5px] font-semibold text-white leading-none">
+                  {roleMeta.label}
+                </span>
+              </span>
+            </span>
+            <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#9AA09D]" />
+          </button>
 
-        <nav className="mt-5 space-y-5" aria-label="Workspace navigation">
+          {roleMenuOpen && (
+            <div className="absolute inset-x-0 top-full z-30 mt-1.5 rounded-xl border border-[#2A2C30] bg-[#1A1C20] p-1.5 shadow-[0_16px_36px_rgba(0,0,0,0.45)]">
+              {ROLE_SWITCH_ORDER.map((r) => {
+                const meta = ROLE_DIRECTORY[r];
+                const isCurrent = role === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    data-testid={`role-btn-${r}`}
+                    onClick={() => handleSwitchRole(r)}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                      isCurrent
+                        ? 'bg-white/10 text-white'
+                        : 'text-white/75 hover:bg-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-xs font-semibold leading-tight">
+                        {meta.label}
+                      </span>
+                      <span className="block truncate text-[10.5px] text-[#9AA09D] mt-0.5">
+                        {ROLE_DESCRIPTIONS[r]}
+                      </span>
+                    </span>
+                    {isCurrent && <Check className="h-3.5 w-3.5 shrink-0 text-[#9FE8C3]" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Scrollable Navigation Rail with Ultra-Thin Dark Scrollbar */}
+      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-dark mt-4 pr-1.5">
+        <nav className="space-y-5 pb-4" aria-label="Workspace navigation">
           {navGroups.map((navGroup) => (
             <div key={navGroup.label}>
               <p className="px-3 text-[11px] font-medium text-[#7E8582] mb-1.5">
