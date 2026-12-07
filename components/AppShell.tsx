@@ -134,7 +134,7 @@ export default function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { role, roleMeta, setRole, x402Orders } = useHanumRole();
+  const { role, setRole } = useHanumRole();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [togglingPause, setTogglingPause] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -247,11 +247,6 @@ export default function AppShell({
                         {item.href === '/app/pinjaman' && proposedLoan && (
                           <span className="text-[11px] font-semibold text-[#9FE8C3] whitespace-nowrap shrink-0">
                             1 offer
-                          </span>
-                        )}
-                        {item.href === '/app/supplier' && x402Orders.length > 0 && (
-                          <span className="rounded bg-[#9FE8C3]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#9FE8C3] shrink-0">
-                            {x402Orders.length}
                           </span>
                         )}
                       </Link>
