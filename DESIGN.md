@@ -25,9 +25,9 @@ HanumPay combines an approachable Indonesian warung fintech interface with audit
 *(No centralized Admin panel; Protocol Health is read-only to preserve user sovereignty.)*
 
 ## 3. Typography rules
-- **Display:** `Plus Jakarta Sans` / `Manrope` (SIL Open Font License, Google Fonts) for headings (`24px-32px`, weight `600-700`).
-- **Body:** `DM Sans` (SIL Open Font License) for UI labels and copy (`14px-16px`, weight `400-500`).
-- **Monospace:** `JetBrains Mono` (SIL Open Font License) for `tUSD8` amounts (`tabular-nums`), Chain `44005` addresses, tx hashes, and HTTP `402` JSON traces.
+- **Display & Body:** `Switzer` (Regular 400, Medium 500, Semibold 600), self-hosted via `next/font/local` from `app/fonts/Switzer-*.woff2` (Indian Type Foundry via fontshare.com, ITF Free Font License in `app/fonts/Switzer-LICENSE.txt`).
+- **Monospace:** `Geist Mono` via `npm geist` (`geist/font/mono`, Vercel, SIL Open Font License 1.1) for `tUSD8` amounts (`tabular-nums`), Chain `44005` addresses, tx hashes, and HTTP `402` JSON traces.
+- **Zero external font fetches:** All fonts are bundled locally for deterministic builds and fast LCP.
 
 ## 4. Component stylings
 - **Cards:** `rounded-2xl border border-slate-200 bg-white p-5 shadow-xs`.

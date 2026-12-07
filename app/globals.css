@@ -2,9 +2,9 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --color-canvas: #f5f7f5;
   --color-ink: #151619;
   --color-ink-muted: #636966;
@@ -34,14 +34,14 @@
 }
 
 .font-landing {
-  font-family: 'Manrope', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;
 }
 
 .font-landing h1,
 .font-landing h2,
 .font-landing h3,
 .font-landing h4 {
-  font-family: 'Manrope', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes hairline-ticker {

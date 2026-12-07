@@ -1,7 +1,19 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
+import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { HanumPayProvider } from '@/lib/hanumpay-store';
 import { RoleProvider } from '@/lib/role-context';
+
+const switzer = localFont({
+  src: [
+    { path: './fonts/Switzer-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Switzer-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Switzer-Semibold.woff2', weight: '600', style: 'normal' },
+  ],
+  variable: '--font-switzer',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'HanumPay — Working Capital Credit & Verified Payee Layer for MSMEs',
@@ -39,16 +51,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-        />
-      </head>
+    <html lang="en" className={`${switzer.variable} ${GeistMono.variable}`}>
       <body suppressHydrationWarning className="min-h-screen bg-[#F5F7F5] text-[#151619]">
         <RoleProvider>
           <HanumPayProvider>{children}</HanumPayProvider>
