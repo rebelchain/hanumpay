@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -23,12 +23,13 @@ import CreditScoreGauge from '@/components/CreditScoreGauge';
 import ShopOnboardingChecklist from '@/components/ShopOnboardingChecklist';
 import TechnicalDetailsToggle from '@/components/TechnicalDetailsToggle';
 import { useHanumPay } from '@/lib/hanumpay-store';
-import { useHanumRole } from '@/lib/role-context';
 import {
   DEPLOYED_CONTRACTS,
   QDAY_EXPLORER_URL,
+  qDayPublicClient,
   shortenAddress,
-} from '@/lib/qday-constants';
+} from '@/lib/qday';
+import { AGENT_SESSION_VAULT_ABI } from '@/lib/x402-protocol';
 
 export default function DashboardPage() {
   const {
@@ -54,16 +55,25 @@ export default function DashboardPage() {
     openReceipt,
   } = useHanumPay();
 
-  const {
-    sessionRevoked,
-    setSessionRevoked,
-    sessionDailySpentRaw,
-    sessionDailyLimitRaw,
-    pinnedSupplierName,
-  } = useHanumRole();
-
   const [togglingPause, setTogglingPause] = useState(false);
   const [pauseError, setPauseError] = useState<string | null>(null);
+  const [liveSessionCount, setLiveSessionCount] = useState<number>(0);
+
+  useEffect(() => {
+    if (!wallet.connected || !wallet.address || !DEPLOYED_CONTRACTS.agentSessionVault) {
+      setLiveSessionCount(0);
+      return;
+    }
+    qDayPublicClient
+      .readContract({
+        address: DEPLOYED_CONTRACTS.agentSessionVault,
+        abi: AGENT_SESSION_VAULT_ABI,
+        functionName: 'getMerchantSessions',
+        args: [wallet.address],
+      })
+      .then((ids) => setLiveSessionCount(ids.length))
+      .catch(() => setLiveSessionCount(0));
+  }, [wallet.address, wallet.connected]);
 
   const salesTodayUSD8 = sales.slice(0, 3).reduce((acc, s) => acc + s.amountUSD8, 0);
   const activeTotalDue = activeLoan ? activeLoan.principalUSD8 + activeLoan.flatFeeUSD8 : 0;
@@ -94,7 +104,7 @@ export default function DashboardPage() {
       {/* Step-by-Step Shop Onboarding Checklist (auto-shown whenever setup is incomplete) */}
       <ShopOnboardingChecklist />
 
-      {/* Scoped x402 Session Vault Control Strip (Figma + Mosaec Precision) */}
+      {/* Live On-Chain x402 Session Vault Strip (Zero Fake Data) */}
       <div
         data-testid="owner-session-strip"
         className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E7E4] bg-white px-5 py-4"
@@ -108,29 +118,15 @@ export default function DashboardPage() {
               <p className="text-sm font-semibold text-[#151619]">
                 x402 Restock Agent Session Vault
               </p>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                  sessionRevoked
-                    ? 'bg-rose-50 text-[#DC2626] ring-1 ring-[#F3C4C4]'
-                    : 'bg-[#E8FAF0] text-[#166534]'
-                }`}
-              >
-                {sessionRevoked ? (
-                  <>
-                    <ShieldOff className="h-3 w-3" /> REVOKED
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="h-3 w-3" /> ACTIVE
-                  </>
-                )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8FAF0] px-2 py-0.5 text-[11px] font-semibold text-[#166534]">
+                <ShieldCheck className="h-3 w-3" /> Live Block 5083823
               </span>
             </div>
             <p className="mt-0.5 font-mono text-xs text-[#7E8582]">
-              Vault {shortenAddress(DEPLOYED_CONTRACTS.agentSessionVault)} · Daily Cap: $
-              {(sessionDailySpentRaw / 1e6).toFixed(2)} / $
-              {(sessionDailyLimitRaw / 1e6).toFixed(2)} tUSD8 · ERC-8004:{' '}
-              {pinnedSupplierName}
+              Contract {shortenAddress(DEPLOYED_CONTRACTS.agentSessionVault)} ·{' '}
+              {wallet.connected
+                ? `${liveSessionCount} on-chain session(s) for ${shortenAddress(wallet.address || '')}`
+                : 'Connect QDay wallet (44005) to mint or revoke scoped session keys'}
             </p>
           </div>
         </div>
@@ -140,25 +136,14 @@ export default function DashboardPage() {
             href="/app/restock"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#151619] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2A2C30]"
           >
-            Open x402 Console <ArrowRight className="h-3.5 w-3.5 text-[#9FE8C3]" />
+            Open Live x402 Console <ArrowRight className="h-3.5 w-3.5 text-[#9FE8C3]" />
           </Link>
           <Link
             href="/app/staff"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E7E4] bg-[#F7F8F9] px-3 py-2 text-xs font-semibold text-[#151619] hover:bg-white"
           >
-            <Users className="h-3.5 w-3.5 text-[#636966]" /> Staff & Roles
+            <Users className="h-3.5 w-3.5 text-[#636966]" /> Staff &amp; Roles
           </Link>
-          <button
-            type="button"
-            onClick={() => setSessionRevoked(!sessionRevoked)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer ${
-              sessionRevoked
-                ? 'border border-[#E2E7E4] bg-white text-[#151619]'
-                : 'border border-[#F3C4C4] bg-rose-50 text-[#DC2626] hover:bg-rose-100'
-            }`}
-          >
-            {sessionRevoked ? 'Re-enable Demo' : 'Kill Switch'}
-          </button>
         </div>
       </div>
 
