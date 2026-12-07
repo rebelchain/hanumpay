@@ -6,7 +6,7 @@
 
 **Revenue-backed `tUSD8` working capital and a contract-bounded HTTP `x402` autonomous restock agent for micro-merchants on QDay Aevum Testnet.** HanumPay turns daily QR sales into verifiable on-chain cashflow with zero merchant gas fees, unlocks working capital capped in Solidity (`<= 10%` of 30-day revenue, `$500` max, `5%` flat fee), and lets an AI Restock Agent pay ERC-8004 verified wholesale suppliers via HTTP `402 Payment Required` inside a strict `AgentSessionVault` with per-tx caps, daily budgets, expiry, and an instant merchant kill switch.
 
-[Live App (Zero-Wallet Demo)](https://hanumpay.vercel.app/app/restock) · [2-Phone Simulator](https://hanumpay.vercel.app/stage) · [Proof Ledger](PROOF.md) · [Honest Limits](LIMITS.md) · [Threat Model](THREAT_MODEL.md) · [QDay Explorer](https://explorer-test.qday.info)
+[Live App (Chain 44005)](https://hanumpay.vercel.app/app/dashboard) · [2-Phone Sandbox (/stage)](https://hanumpay.vercel.app/stage) · [Proof Ledger](PROOF.md) · [Honest Limits](LIMITS.md) · [Threat Model](THREAT_MODEL.md) · [QDay Explorer](https://explorer-test.qday.info)
 
 ![HanumPay Merchant Overview](docs/media/meet-hanumpay.png)
 
