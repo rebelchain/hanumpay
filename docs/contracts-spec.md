@@ -1,49 +1,49 @@
-# Smart Contracts & Technical Specification
+# Smart Contracts & x402 Specification
 
-All four HanumPay contracts are compiled with Solidity `^0.8.24` using `evm_version = "shanghai"` and deployed on **QDay Aevum Testnet (Chain ID `44005`)** at Block `3310882`.
+All five HanumPay contracts are compiled with Solidity `^0.8.24` using `evm_version = "shanghai"` and deployed on **QDay Aevum Testnet (Chain ID `44005`)**.
 
 ---
 
 ## Deployed Addresses (Chain ID `44005`)
 
-| Contract | Address | Deployment TX |
+| Contract | Address | Block / Deployment TX |
 | --- | --- | --- |
-| `ERC8004Registry.sol` | `0x5533628fE8bFa8A6227C69cca8F7E96e578709c9` | `0x61225c341f230224c2b8423e0138aaa142962f52e38f67579fd32be311709419` |
-| `SalesLedger.sol` | `0xbFCe0404F4abbe73Bf4eDB2e0E7F7a0e69d33BE5` | `0x1370ba...ae921` |
-| `LoanPool.sol` | `0x5FcF8175bc41B584322Af65979013AbB6FecA6DB` | `0xaa677d...2dd1b` |
-| `AIGuarantor.sol` | `0x35E37e86b7676FEA5fb4704b5ce6C015492c1d64` | `0xe7f779...484fe` |
-| `tUSD8` *(Token)* | `0x456569838f1d43009A91ebA4263147Afd7233483` | `6 decimals` |
+| `AgentSessionVault.sol` | `0x3b27BBA1cd4C46e2fAA6ab521878941d4424489F` | Block `5083823` (`0x485fe939a0fb4b4daf27110ea5209a90335afed1f6b2dcc3d4ed10d55baa7645`) |
+| `ERC8004Registry.sol` | `0x5533628fE8bFa8A6227C69cca8F7E96e578709c9` | Block `3310882` (`0x61225c341f230224c2b8423e0138aaa142962f52e38f67579fd32be311709419`) |
+| `SalesLedger.sol` | `0xbFCe0404F4abbe73Bf4eDB2e0E7F7a0e69d33BE5` | Block `3310882` |
+| `LoanPool.sol` | `0x5FcF8175bc41B584322Af65979013AbB6FecA6DB` | Block `3310882` |
+| `AIGuarantor.sol` | `0x35E37e86b7676FEA5fb4704b5ce6C015492c1d64` | Block `3310882` |
+| Official `tUSD8` *(Token)* | `0x456569838f1d43009A91ebA4263147Afd7233483` | `6 decimals` |
+| Official Aevum ERC-8004 | `0xF45E7f39Caba1d2055f613970575a7e7069636Be` | Native QDay Identity Registry |
 
 ---
 
 ## Core Contract Interfaces
 
+### `AgentSessionVault.sol`
+- `createSession(address agent, address allowedSupplier, uint256 maxPerTx, uint256 dailyLimit, uint256 durationSeconds, bool requireOfficialERC8004) -> bytes32 sessionId`
+- `executeX402Payment(bytes32 sessionId, address supplier, string supplierName, uint256 amount, bytes32 invoiceId)`
+- `revokeSession(bytes32 sessionId)` - Instant merchant Kill Switch (`SessionRevoked`).
+- `getMerchantSessions(address merchant) -> bytes32[]` / `getSession(bytes32 sessionId) -> Session`
+
 ### `ERC8004Registry.sol`
-- `register(string name, string category, bytes metadata)` — Registers a `"shop"`, `"agent"`, `"supplier"`, or `"lender"`.
-- `resolve(string name) -> address` — Resolves an active ERC-8004 name to its verified wallet address.
-- `isVerified(string name) -> bool` — Returns whether an identity is active.
+- `register(string name, string category, bytes metadata)` - Registers a `"shop"`, `"agent"`, `"supplier"`, or `"lender"`.
+- `resolve(string name) -> address` / `isVerified(string name) -> bool` / `nameOf(address wallet) -> string`
 
 ### `SalesLedger.sol`
-- `recordSale(address shop, uint256 amountUSD8, bytes32 customerId, uint256 deadline, bytes signature)` — Verifies merchant EIP-712 signature, logs the sale, updates 30-day rolling stats, and invokes `LoanPool.repayFromSale`.
-- `getShopStats(address shop) -> ShopStats` — Returns `totalSales30d`, `uniqueCustomers30d`, `totalSalesAllTime`, and `shopRegisteredAt`.
+- `recordSale(address shop, uint256 amountUSD8, bytes32 customerId, uint256 deadline, bytes signature)`
+- `getShopStats(address shop) -> ShopStats` / `getShops(uint256 offset, uint256 limit) -> address[]`
 
-### `AIGuarantor.sol`
-- `proposeLoan(address shop) -> uint256 loanId` — Callable only by the authorized AI agent wallet; validates 30d history, `>= 5` unique buyers, AI Pause status, and daily rate limit.
-
-### `LoanPool.sol`
-- `acceptLoan(uint256 loanId, uint256 deadline, bytes signature)` — Verifies merchant EIP-712 consent and disburses `tUSD8` principal (within `80%` pool utilization cap).
-- `repayFromSale(address shop, uint256 saleAmount) -> uint256 netAmount` — Auto-deducts `10%` of each QR sale until `principal + 5% fee` is repaid.
-- `deposit(uint256 amount)` / `withdraw(uint256 shares)` — Community LP treasury functions.
+### `AIGuarantor.sol` & `LoanPool.sol`
+- `AIGuarantor.proposeLoan(address shop) -> uint256 loanId` / `setAgentPaused(bool paused)`
+- `LoanPool.acceptLoan(uint256 loanId, uint256 deadline, bytes signature)`
+- `LoanPool.repayFromSale(address shop, uint256 saleAmount) -> uint256 netAmount`
+- `LoanPool.deposit(uint256 amount)` / `withdraw(uint256 shares)`
 
 ---
 
-## EIP-712 & `tUSD8` Standards
+## HTTP `x402` Wire Protocol (`POST /api/x402/supplier/order`)
 
-- **6 Decimals Strict Rule**: Always scale amounts with `parseUnits(amount, 6)` and `formatUnits(raw, 6)`. Never use `parseEther` (`18` decimals).
-- **EIP-712 Domain (`SalesLedger`)**:
-  - `name`: `"HanumPaySalesLedger"`
-  - `version`: `"1"`
-  - `chainId`: `44005`
-- **QDay RPC Constraints**:
-  - HTTPS polling only (`https://rpc-test.qday.info`) — WebSockets (`wss://`) are not supported.
-  - `eth_getLogs` is capped at `1,000` blocks per call; use `getLogsChunked` in `lib/qday.ts`.
+1. **Unpaid Request (`No X-PAYMENT header`):** Server responds `HTTP 402 Payment Required` with `WWW-Authenticate: x402` and a structured JSON challenge (`chainId: 44005`, `asset: tUSD8`, `payTo`, `maxAmountRequired`, `invoiceId`, `vault`).
+2. **On-Chain Settlement:** Authorized session agent executes `AgentSessionVault.executeX402Payment(...)` on QDay Aevum Chain `44005`.
+3. **Verified Retry (`X-PAYMENT` header with `txHash`):** Server queries `eth_getTransactionReceipt` on `https://rpc-test.qday.info`, confirms `status === 'success'`, and returns `HTTP 200 OK` with an order confirmation receipt.

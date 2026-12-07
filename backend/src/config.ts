@@ -36,6 +36,9 @@ export const DEPLOYED_CONTRACTS = {
   erc8004: (process.env.ERC8004_ADDRESS ||
     process.env.NEXT_PUBLIC_ERC8004_ADDRESS ||
     '0x5533628fE8bFa8A6227C69cca8F7E96e578709c9') as `0x${string}`,
+  officialAevumErc8004: (process.env.OFFICIAL_AEVUM_ERC8004 ||
+    process.env.NEXT_PUBLIC_OFFICIAL_AEVUM_ERC8004 ||
+    '0xF45E7f39Caba1d2055f613970575a7e7069636Be') as `0x${string}`,
   salesLedger: (process.env.SALES_LEDGER_ADDRESS ||
     process.env.NEXT_PUBLIC_SALES_LEDGER_ADDRESS ||
     '0xbFCe0404F4abbe73Bf4eDB2e0E7F7a0e69d33BE5') as `0x${string}`,
@@ -45,6 +48,9 @@ export const DEPLOYED_CONTRACTS = {
   aiGuarantor: (process.env.AI_GUARANTOR_ADDRESS ||
     process.env.NEXT_PUBLIC_AI_GUARANTOR_ADDRESS ||
     '0x35E37e86b7676FEA5fb4704b5ce6C015492c1d64') as `0x${string}`,
+  agentSessionVault: (process.env.AGENT_SESSION_VAULT_ADDRESS ||
+    process.env.NEXT_PUBLIC_AGENT_SESSION_VAULT_ADDRESS ||
+    '0x3b27BBA1cd4C46e2fAA6ab521878941d4424489F') as `0x${string}`,
 };
 
 export const HANUMPAY_EIP712_DOMAIN = {

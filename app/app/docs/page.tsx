@@ -31,6 +31,7 @@ import { HANUMPAY_BLUEPRINTS, HACKATHON_ROADMAP } from '@/lib/hanumpay-blueprint
 import { useHanumPay } from '@/lib/hanumpay-store';
 import {
   DEPLOYED_CONTRACTS,
+  OFFICIAL_AEVUM_ERC8004_ADDRESS,
   QDAY_CHAIN_ID,
   QDAY_CHAIN_ID_HEX,
   QDAY_EVM_VERSION,
@@ -41,22 +42,20 @@ import {
   TUSD8_CONTRACT,
 } from '@/lib/qday-constants';
 
-const FOUNDRY_COMMANDS = `# 1. Install Foundry (one-time setup)
-curl -L https://foundry.paradigm.xyz | bash
-foundryup
-
-# 2. Verify foundry.toml targets evm_version = "shanghai" (pre-configured)
-# Compile & run Solidity tests inside /contracts
+const FOUNDRY_COMMANDS = `# 1. Run all 17 Foundry unit, fuzz (2,000 runs) & negative-control tests
 cd contracts
-forge build
-forge test -vvv
+forge test -vv --fuzz-runs 1000
 
-# 3. Export deployer private key & testnet AI agent public address (never commit keys)
+# 2. Deploy core working-capital contracts + AgentSessionVault to QDay Aevum (Chain 44005)
 export DEPLOYER_PRIVATE_KEY=0xYOUR_DEPLOYER_KEY
 export AGENT_WALLET_ADDRESS=0xYOUR_AGENT_PUBLIC_ADDRESS
+forge script script/Deploy.s.sol --rpc-url https://rpc-test.qday.info --broadcast --legacy
+forge script script/DeploySessionVault.s.sol --rpc-url https://rpc-test.qday.info --broadcast --legacy
 
-# 4. Deploy all four contracts to QDay Aevum Testnet (Chain ID 44005)
-forge script script/Deploy.s.sol --rpc-url https://rpc-test.qday.info --broadcast --legacy`;
+# 3. Run 9-point live Chain 44005 + HTTP x402 verifier & hygiene guard from repo root
+cd ..
+bash scripts/verify.sh
+node scripts/check-hygiene.mjs`;
 
 type DocPageId =
   | 'readiness'
@@ -92,7 +91,7 @@ const GUIDE_PAGES: GitBookNavEntry[] = [
     id: 'deployments',
     group: 'Getting Started',
     label: 'QDay Contracts & CLI',
-    subtitle: 'Block 3310882 addresses & Foundry quickstart',
+    subtitle: 'All 5 deployed Chain 44005 addresses & Foundry/verify CLI',
     kind: 'interactive',
   },
   {
@@ -115,24 +114,35 @@ const GUIDE_PAGES: GitBookNavEntry[] = [
 
 const DEPLOYED_TABLE = [
   {
+    name: 'AgentSessionVault.sol',
+    role: 'Scoped x402 Session Keys, Daily Caps, ERC-8004 Bridge & Kill Switch (Block 5083823)',
+    address:
+      DEPLOYED_CONTRACTS.agentSessionVault || '0x3b27BBA1cd4C46e2fAA6ab521878941d4424489F',
+  },
+  {
     name: 'ERC8004Registry.sol',
-    role: 'Confirmation of Payee & Credit Passport Registry',
+    role: 'Confirmation of Payee & Credit Passport Registry (Block 3310882)',
     address: DEPLOYED_CONTRACTS.erc8004 || '0x5533628fE8bFa8A6227C69cca8F7E96e578709c9',
   },
   {
     name: 'SalesLedger.sol',
-    role: 'Gasless EIP-712 QR Sales & 30d Sybil Filter',
+    role: 'Gasless EIP-712 QR Sales & 30d Sybil Filter (Block 3310882)',
     address: DEPLOYED_CONTRACTS.salesLedger || '0xbFCe0404F4abbe73Bf4eDB2e0E7F7a0e69d33BE5',
   },
   {
     name: 'LoanPool.sol',
-    role: 'tUSD8 Community Pool, 80% Cap & 10% Auto-Repay',
+    role: 'tUSD8 Community Pool, 80% Cap & 10% Auto-Repay (Block 3310882)',
     address: DEPLOYED_CONTRACTS.loanPool || '0x5FcF8175bc41B584322Af65979013AbB6FecA6DB',
   },
   {
     name: 'AIGuarantor.sol',
-    role: 'Contract-Bounded AI Proposal Agent ($500 / 10-day Cap)',
+    role: 'Contract-Bounded AI Proposal Agent ($500 / 10-day Cap, Block 3310882)',
     address: DEPLOYED_CONTRACTS.aiGuarantor || '0x35E37e86b7676FEA5fb4704b5ce6C015492c1d64',
+  },
+  {
+    name: 'Official Aevum ERC-8004',
+    role: 'QDay Native Agent & Supplier Identity Registry',
+    address: OFFICIAL_AEVUM_ERC8004_ADDRESS,
   },
 ];
 
@@ -152,7 +162,8 @@ export default function DocsAndContractsPage() {
     DEPLOYED_CONTRACTS.erc8004 &&
       DEPLOYED_CONTRACTS.salesLedger &&
       DEPLOYED_CONTRACTS.loanPool &&
-      DEPLOYED_CONTRACTS.aiGuarantor
+      DEPLOYED_CONTRACTS.aiGuarantor &&
+      DEPLOYED_CONTRACTS.agentSessionVault
   );
 
   const isCorrectNetwork = wallet.connected && wallet.chainId === QDAY_CHAIN_ID;
@@ -206,12 +217,14 @@ export default function DocsAndContractsPage() {
     },
     {
       id: 'contracts',
-      title: '5. HanumPay contracts',
+      title: '5. HanumPay contracts (5/5)',
       detail: allDeployed
-        ? 'All four contracts deployed at Block 3310882 and reachable on QDay Aevum Testnet.'
+        ? 'All five contracts (including AgentSessionVault at Block 5083823) deployed and live on QDay Aevum Testnet.'
         : 'Contract addresses are missing. Configure NEXT_PUBLIC_* env vars or test in /stage.',
       status: allDeployed ? ('pass' as const) : ('idle' as const),
-      valueLabel: allDeployed ? shortenAddress(DEPLOYED_CONTRACTS.salesLedger) : 'Not Configured',
+      valueLabel: allDeployed
+        ? shortenAddress(DEPLOYED_CONTRACTS.agentSessionVault)
+        : 'Not Configured',
     },
   ];
 
@@ -446,7 +459,7 @@ export default function DocsAndContractsPage() {
                   <div className="p-3.5 rounded-xl bg-[#E8FAF0] border border-[#9FE8C3]">
                     <p className="text-xs text-[#15803D] font-medium">Contract Mode</p>
                     <p className="font-mono text-xs font-semibold text-[#151619] mt-1">
-                      {allDeployed ? 'Live On-Chain (Block 3310882)' : 'Contracts Not Configured'}
+                      {allDeployed ? '5 Contracts Live (44005)' : 'Contracts Not Configured'}
                     </p>
                   </div>
                 </div>
@@ -693,12 +706,12 @@ export default function DocsAndContractsPage() {
                       <span className="text-[11px] font-mono text-[#636966]">Testnet v1</span>
                     </div>
                     <p className="text-sm font-semibold text-[#151619]">
-                      QDay Aevum MVP &amp; Mobile Cashier
+                      QDay Aevum MVP, x402 Session Vault &amp; 4-Role Workspace
                     </p>
                     <ul className="space-y-1 text-xs text-[#5C6260] leading-relaxed">
-                      <li>· 4 Foundry-tested contracts live on Chain 44005 (Block 3310882).</li>
-                      <li>· Mobile Cashier (<code className="font-mono">/kasir</code>) in Rupiah + 3-step Shop Onboarding Checklist.</li>
-                      <li>· Gasless EIP-712 relayers with simulated QRIS <code className="font-mono">tUSD8</code> settlement &amp; safe fallback.</li>
+                      <li>· 5 Foundry-verified contracts live on Chain 44005 (Blocks 3310882 &amp; 5083823).</li>
+                      <li>· Scoped HTTP x402 Restock Agent (<code className="font-mono">AgentSessionVault.sol</code>) + Official Aevum ERC-8004 bridge.</li>
+                      <li>· Strict boundary: <code className="font-mono">/app/*</code> is 100% live Chain 44005; <code className="font-mono">/stage</code> isolates all simulation.</li>
                     </ul>
                   </div>
 
@@ -755,7 +768,7 @@ export default function DocsAndContractsPage() {
             <div className="space-y-8">
               <section id="deployed-addresses" className="scroll-mt-20 space-y-3">
                 <h3 className="text-base font-semibold text-[#151619]">
-                  Deployed Contracts on QDay Aevum (Block 3310882)
+                  Deployed Contracts on QDay Aevum (Blocks 3310882 &amp; 5083823)
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-[#E2E7E4]">
                   <table className="w-full text-left border-collapse text-sm">

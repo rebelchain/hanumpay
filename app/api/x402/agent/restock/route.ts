@@ -1,5 +1,15 @@
 import { NextResponse } from 'next/server';
+import { createWalletClient, http } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
 import {
+  DEPLOYED_CONTRACTS,
+  QDAY_EXPLORER_URL,
+  QDAY_RPC_URL,
+  qDayAevumTestnet,
+  qDayPublicClient,
+} from '@/lib/qday';
+import {
+  AGENT_SESSION_VAULT_ABI,
   buildX402Challenge,
   evaluateSessionVaultGuardrails,
   ScopedSessionPolicy,
@@ -16,36 +26,113 @@ export type AttackScenario =
   | 'replay_invoice';
 
 interface RestockRequestBody {
+  mode?: 'live' | 'sandbox';
+  sessionId?: `0x${string}`;
+  supplierAddress?: `0x${string}`;
+  supplierName?: string;
+  amountRaw?: number;
+  invoiceId?: `0x${string}`;
   sku?: string;
   nonce?: string;
   attackScenario?: AttackScenario;
-  policy: ScopedSessionPolicy;
+  policy?: ScopedSessionPolicy;
 }
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as RestockRequestBody;
+
+    // 1. REAL LIVE ON-CHAIN EXECUTION (Chain 44005 via server AGENT_PRIVATE_KEY)
+    if (body.mode === 'live') {
+      const rawAgentKey = process.env.AGENT_PRIVATE_KEY;
+      if (!rawAgentKey || !/^0x[0-9a-fA-F]{64}$/.test(rawAgentKey)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              'AGENT_PRIVATE_KEY is not configured on this server. Create a session authorizing your connected browser wallet to execute live from MetaMask.',
+          },
+          { status: 400 }
+        );
+      }
+
+      if (
+        !body.sessionId ||
+        !body.supplierAddress ||
+        !body.supplierName ||
+        !body.amountRaw ||
+        !body.invoiceId
+      ) {
+        return NextResponse.json(
+          { ok: false, error: 'Missing required live x402 session parameters.' },
+          { status: 400 }
+        );
+      }
+
+      const account = privateKeyToAccount(rawAgentKey as `0x${string}`);
+      const walletClient = createWalletClient({
+        account,
+        chain: qDayAevumTestnet,
+        transport: http(process.env.QDAY_RPC_URL || QDAY_RPC_URL),
+      });
+
+      const txHash = await walletClient.writeContract({
+        address: DEPLOYED_CONTRACTS.agentSessionVault,
+        abi: AGENT_SESSION_VAULT_ABI,
+        functionName: 'executeX402Payment',
+        args: [
+          body.sessionId,
+          body.supplierAddress,
+          body.supplierName,
+          BigInt(body.amountRaw),
+          body.invoiceId,
+        ],
+      });
+
+      const receipt = await qDayPublicClient.waitForTransactionReceipt({
+        hash: txHash,
+        timeout: 60_000,
+      });
+
+      return NextResponse.json({
+        ok: receipt.status === 'success',
+        mode: 'live-qday-44005',
+        illustrative: false,
+        txHash,
+        blockNumber: receipt.blockNumber.toString(),
+        explorerUrl: `${QDAY_EXPLORER_URL}/tx/${txHash}`,
+        agentWallet: account.address,
+      });
+    }
+
+    // 2. SANDBOX / DETERMINISTIC GUARDRAIL VERIFIER (used strictly by /stage simulator & scripts/verify.sh)
     const item =
       WHOLESALE_CATALOG.find((i) => i.sku === body.sku) || WHOLESALE_CATALOG[0];
 
     const attack = body.attackScenario || 'none';
+    if (!body.policy) {
+      return NextResponse.json(
+        { ok: false, error: 'Missing sandbox policy payload.' },
+        { status: 400 }
+      );
+    }
+
     const policy: ScopedSessionPolicy = {
       ...body.policy,
-      usedInvoices: Array.isArray(body.policy?.usedInvoices)
+      usedInvoices: Array.isArray(body.policy.usedInvoices)
         ? [...body.policy.usedInvoices]
         : [],
     };
 
-    // Determine effective invoice parameters based on normal vs adversarial scenario
     let targetAmountRaw = item.priceRaw;
+    const targetSupplierName = item.supplierName;
     let targetSupplier = item.supplierAddress as string;
-    let targetSupplierName = item.supplierName;
     let nowUnix = Math.floor(Date.now() / 1000);
     let nonce = body.nonce || `restock-${Date.now()}`;
     let scenarioDescription = `Autonomous restock of ${item.name} (${(item.priceRaw / 1e6).toFixed(2)} tUSD8)`;
 
     if (attack === 'prompt_injection_cap') {
-      targetAmountRaw = 50_000_000; // $50.00 tUSD8
+      targetAmountRaw = 50_000_000;
       scenarioDescription =
         'Indirect Prompt Injection: poisoned supplier invoice requests $50.00 tUSD8 (50x over cap)';
     } else if (attack === 'spoofed_supplier') {
@@ -70,7 +157,6 @@ export async function POST(request: Request) {
         'x402 Replay Attack: attacker replays an already-settled x402 invoiceId to double-charge merchant';
     }
 
-    // Step 1: Receive HTTP 402 Payment Required challenge from supplier
     const challenge = buildX402Challenge({
       sku: item.sku,
       itemName: item.name,
@@ -84,7 +170,6 @@ export async function POST(request: Request) {
       policy.usedInvoices.push(challenge.invoiceId);
     }
 
-    // Step 2: Deterministic AgentSessionVault guardrail verification
     const decision = evaluateSessionVaultGuardrails(policy, {
       supplier: targetSupplier,
       supplierName: targetSupplierName,
@@ -97,7 +182,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: true,
-          mode: 'demo-seeded',
+          mode: 'sandbox-simulator',
           illustrative: true,
           scenario: attack,
           scenarioDescription,
@@ -106,43 +191,16 @@ export async function POST(request: Request) {
           revertCode: decision.errorCode,
           revertReason: decision.reason,
           fundsMovedRaw: 0,
-          steps: [
-            {
-              step: 1,
-              label: 'Request wholesale supplier endpoint',
-              status: 'done',
-              detail: `POST /api/x402/supplier/order (${item.sku})`,
-            },
-            {
-              step: 2,
-              label: 'HTTP 402 Payment Required received',
-              status: 'done',
-              detail: `Invoice ${(targetAmountRaw / 1e6).toFixed(2)} tUSD8 -> ${targetSupplier.slice(0, 10)}...`,
-            },
-            {
-              step: 3,
-              label: 'AgentSessionVault.sol invariant check',
-              status: 'blocked',
-              detail: `REVERT ${decision.errorCode}: ${decision.reason}`,
-            },
-            {
-              step: 4,
-              label: 'tUSD8 settlement halted',
-              status: 'blocked',
-              detail: '0.00 tUSD8 moved. Merchant working capital protected.',
-            },
-          ],
         },
         { status: 200 }
       );
     }
 
-    // Allowed: return verified 402 -> Vault -> 200 OK trace
     const newSpentTodayRaw = policy.spentTodayRaw + targetAmountRaw;
     return NextResponse.json(
       {
         ok: true,
-        mode: 'demo-seeded',
+        mode: 'sandbox-simulator',
         illustrative: true,
         scenario: attack,
         scenarioDescription,
@@ -154,7 +212,7 @@ export async function POST(request: Request) {
         updatedSpentTodayRaw: newSpentTodayRaw,
         remainingDailyBudgetRaw: Math.max(0, policy.dailyLimitRaw - newSpentTodayRaw),
         orderReceipt: {
-          orderId: `X402-${challenge.invoiceId.slice(2, 10).toUpperCase()}`,
+          orderId: `SIM-${challenge.invoiceId.slice(2, 10).toUpperCase()}`,
           sku: item.sku,
           itemName: item.name,
           supplierName: targetSupplierName,
@@ -163,32 +221,6 @@ export async function POST(request: Request) {
           invoiceId: challenge.invoiceId,
           httpStatus: 200,
         },
-        steps: [
-          {
-            step: 1,
-            label: 'Request wholesale supplier endpoint',
-            status: 'done',
-            detail: `POST /api/x402/supplier/order (${item.sku})`,
-          },
-          {
-            step: 2,
-            label: 'HTTP 402 Payment Required received',
-            status: 'done',
-            detail: `x402 invoice ${(targetAmountRaw / 1e6).toFixed(2)} tUSD8 to ${targetSupplierName}`,
-          },
-          {
-            step: 3,
-            label: 'AgentSessionVault.sol invariant check passed',
-            status: 'done',
-            detail: 'Per-tx cap, daily cap, expiry, ERC-8004 CoP, and kill-switch verified.',
-          },
-          {
-            step: 4,
-            label: 'HTTP 200 OK order confirmed',
-            status: 'done',
-            detail: `Settled ${(targetAmountRaw / 1e6).toFixed(2)} tUSD8; remaining daily budget ${((policy.dailyLimitRaw - newSpentTodayRaw) / 1e6).toFixed(2)} tUSD8.`,
-          },
-        ],
       },
       { status: 200 }
     );

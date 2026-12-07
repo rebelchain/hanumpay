@@ -382,7 +382,7 @@ export function HanumPayProvider({ children }: { children: React.ReactNode }) {
       setPoolActiveLoanCount(Number(poolStatsRes.activeLoanCount));
       setProposalsToday(Number(todayProposalsRes));
 
-      // 2. Build live ERC-8004 Directory from IdentityRegistered logs verified via getIdentity()
+      // 2. Build live ERC-8004 Directory from IdentityRegistered logs + historical registered shops
       const registeredNames = new Set<string>();
       for (const log of regLogs) {
         try {
@@ -397,6 +397,34 @@ export function HanumPayProvider({ children }: { children: React.ReactNode }) {
         } catch {
           // ignore unknown log
         }
+      }
+
+      // Also resolve historical shops from SalesLedger.getShops so shops older than 40k blocks stay indexed
+      try {
+        const knownShops = (await qday.qDayPublicClient.readContract({
+          address: DEPLOYED_CONTRACTS.salesLedger,
+          abi: qday.HANUMPAY_ABIS.salesLedger,
+          functionName: 'getShops',
+          args: [BigInt(0), BigInt(50)],
+        })) as `0x${string}`[];
+
+        const shopNames = await Promise.all(
+          knownShops.map((shopAddr) =>
+            qday.qDayPublicClient
+              .readContract({
+                address: DEPLOYED_CONTRACTS.erc8004,
+                abi: qday.HANUMPAY_ABIS.erc8004,
+                functionName: 'nameOf',
+                args: [shopAddr],
+              })
+              .catch(() => '')
+          )
+        );
+        for (const nm of shopNames) {
+          if (nm && nm.trim()) registeredNames.add(nm.trim());
+        }
+      } catch {
+        // non-fatal if RPC rate limits
       }
 
       const identityResults = await Promise.all(

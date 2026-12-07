@@ -38,6 +38,11 @@ export function LiveTicker() {
       edge: 'Block 3310882 invariants',
     },
     {
+      pair: 'X402 SESSION VAULT',
+      value: 'Block 5083823 Live',
+      edge: '5 EVM guardrails · Instant revoke',
+    },
+    {
       pair: 'ERC-8004 REGISTRY',
       value: `${verifiedCount} on-chain IDs`,
       edge: lastSyncedBlock ? `Synced #${lastSyncedBlock}` : 'QDay Chain 44005',
