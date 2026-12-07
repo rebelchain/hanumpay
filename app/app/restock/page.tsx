@@ -15,6 +15,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { useHanumRole } from '@/lib/role-context';
 import {
   DEPLOYED_CONTRACTS,
   OFFICIAL_AEVUM_ERC8004_ADDRESS,
@@ -78,6 +79,8 @@ function createInitialPolicy(): ScopedSessionPolicy {
 }
 
 export default function X402RestockPage() {
+  const { pushX402Order, setSessionRevoked, addSessionSpend, resetSessionDemoState } =
+    useHanumRole();
   const [policy, setPolicy] = useState<ScopedSessionPolicy>(createInitialPolicy);
   const [selectedSku, setSelectedSku] = useState<string>(WHOLESALE_CATALOG[0].sku);
   const [loading, setLoading] = useState<boolean>(false);
@@ -144,6 +147,36 @@ export default function X402RestockPage() {
           spentTodayRaw: data.updatedSpentTodayRaw ?? prev.spentTodayRaw + data.fundsMovedRaw,
           usedInvoices: [...prev.usedInvoices, data.orderReceipt!.invoiceId],
         }));
+        addSessionSpend(data.fundsMovedRaw);
+        pushX402Order({
+          orderId: data.orderReceipt.orderId,
+          timestampWib: 'Just now (WIB)',
+          merchantName: 'Warung Bu Sari',
+          merchantWallet: '0x3f9a…c21e',
+          sku: data.orderReceipt.sku,
+          itemName: data.orderReceipt.itemName,
+          amountRaw: data.orderReceipt.amountRaw,
+          invoiceId: data.orderReceipt.invoiceId,
+          status: 'settled_x402',
+          revertCode: null,
+          mode: 'demo-seeded',
+        });
+      } else if (data.blockedByContract) {
+        pushX402Order({
+          orderId: `BLK-${Date.now().toString(16).slice(-6).toUpperCase()}`,
+          timestampWib: 'Just now (WIB)',
+          merchantName: 'Warung Bu Sari',
+          merchantWallet: '0x3f9a…c21e',
+          sku: selectedItem.sku,
+          itemName: `${selectedItem.name} (${attackScenario})`,
+          amountRaw: 0,
+          invoiceId:
+            (data.http402Challenge?.invoiceId as string) ||
+            '0x0000000000000000000000000000000000000000000000000000000000000000',
+          status: 'blocked_invariant',
+          revertCode: data.revertCode,
+          mode: 'demo-seeded',
+        });
       }
     } finally {
       setLoading(false);
@@ -151,11 +184,16 @@ export default function X402RestockPage() {
   }
 
   function handleRevokeToggle() {
-    setPolicy((prev) => ({ ...prev, revoked: !prev.revoked }));
+    setPolicy((prev) => {
+      const next = !prev.revoked;
+      setSessionRevoked(next);
+      return { ...prev, revoked: next };
+    });
   }
 
   function handleResetDemo() {
     setPolicy(createInitialPolicy());
+    resetSessionDemoState();
     setResult(null);
     setRaw402Preview(null);
     setRunCount(0);

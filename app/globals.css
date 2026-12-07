@@ -5,13 +5,22 @@
   --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #f5f7f5;
+  --color-ink: #151619;
+  --color-ink-muted: #636966;
+  --color-ink-subtle: #7e8582;
+  --color-hairline: #e2e7e4;
+  --color-surface-subtle: #f7f8f9;
+  --color-mint: #9fe8c3;
+  --color-emerald-soft: #e8faf0;
+  --color-forest: #166534;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f9fafb;
-    color: #0f172a;
+    background-color: #f5f7f5;
+    color: #151619;
     -webkit-font-smoothing: antialiased;
   }
 

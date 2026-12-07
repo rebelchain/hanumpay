@@ -3,18 +3,26 @@
 ## 1. Visual theme and atmosphere
 HanumPay combines an approachable Indonesian warung fintech interface with auditor-grade protocol transparency. Three core adjectives guide every screen: **Trustworthy**, **Bounded**, and **Verifiable**. Anti-adjectives: Hype-y, Opaque, Toy-like. Central tension: friendly daily Rupiah cashier clarity paired with deterministic smart-contract security controls.
 
-## 2. Color palette and roles
+## 2. Color palette and roles (adopted from Figma `jDjU9lfo8vdMAaPNCyvqoZ` + Mosaec precision)
 
 | Semantic role | Hex | Usage | Contrast notes |
 |---|---|---|---|
-| Canvas background | `#F9FAFB` | App workspace background | High contrast with `#0F172A` (>15:1) |
-| Surface card | `#FFFFFF` | Primary cards, modals, tables | Subtle `#E2E8F0` border |
-| Sidebar surface | `#151619` | Left navigation rail | White text `#FFFFFF` (>14:1) |
-| Primary ink | `#0F172A` | Headings and primary values | WCAG AAA on `#FFFFFF` / `#F9FAFB` |
-| Muted ink | `#475569` | Labels and helper captions | WCAG AA on light surfaces |
-| Action / Verified | `#059669` | Primary restock CTA, verified ERC-8004, HTTP 200 | Emerald-600 with white text |
-| Guardrail / Revoke | `#E11D48` | Kill Switch, Solidity revert, attack blocks | Rose-600 with white text |
-| Demo / Illustrative | `#D97706` | Zero-wallet demo badge, deterministic fallback notices | Amber-800 text on Amber-50 |
+| Canvas background | `#F5F7F5` | Sage-tinted editorial workspace canvas | High contrast with `#151619` (>15:1) |
+| Surface card | `#FFFFFF` | Primary cards, tables, modals | Hairline `#E2E7E4` / `#E8ECE9` border |
+| Secondary surface | `#F7F8F9` | Table headers, inset inputs, catalog tiles | Subtle separation without drop shadows |
+| Sidebar & hero card | `#151619` | Carbon dark rail and balance hero card | `#2A2C30` borders, `#9FE8C3` mint accent |
+| Primary ink | `#151619` | Headings and tabular numerals | WCAG AAA on `#FFFFFF` / `#F5F7F5` |
+| Muted / label ink | `#636966` / `#7E8582` | Captions, table headers, metadata | WCAG AA on light surfaces |
+| Action / Verified | `#166534` / `#E8FAF0` | Verified ERC-8004, settled HTTP 200 | Forest green on soft emerald tint |
+| Guardrail / Revoke | `#DC2626` / `#F3C4C4` | Kill Switch, Solidity revert, attack blocks | High-contrast crimson border & text |
+| Manager / Info badge | `#2563EB` / `#E8EFFE` | Manager role badge in Staff matrix | Clear differentiation from Owner & Kasir |
+
+### Multi-role dashboard architecture (1-click Role Switcher)
+1. **Merchant Owner** (`/app/dashboard`, `/app/restock`, `/app/staff`, `/app/pinjaman`)
+2. **Mode Kasir** (`/kasir`, restricted POS-only view; balances and loans hidden)
+3. **Supplier (ERC-8004)** (`/app/supplier`, live x402 Order Inbox & SKU pricing endpoint)
+4. **Investor (LP)** (`/app/pool`, liquidity deposit/withdraw, 80% exposure cap)
+*(No centralized Admin panel; Protocol Health is read-only to preserve user sovereignty.)*
 
 ## 3. Typography rules
 - **Display:** `Plus Jakarta Sans` / `Manrope` (SIL Open Font License, Google Fonts) for headings (`24px-32px`, weight `600-700`).

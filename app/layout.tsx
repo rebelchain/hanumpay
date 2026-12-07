@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { HanumPayProvider } from '@/lib/hanumpay-store';
+import { RoleProvider } from '@/lib/role-context';
 
 export const metadata: Metadata = {
   title: 'HanumPay — Working Capital Credit & Verified Payee Layer for MSMEs',
@@ -48,8 +49,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
         />
       </head>
-      <body suppressHydrationWarning className="min-h-screen bg-[#F9FAFB] text-slate-900">
-        <HanumPayProvider>{children}</HanumPayProvider>
+      <body suppressHydrationWarning className="min-h-screen bg-[#F5F7F5] text-[#151619]">
+        <RoleProvider>
+          <HanumPayProvider>{children}</HanumPayProvider>
+        </RoleProvider>
       </body>
     </html>
   );

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
   Bot,
@@ -10,46 +10,105 @@ import {
   Landmark,
   LayoutDashboard,
   Menu,
+  PackageCheck,
   PauseCircle,
   PlayCircle,
   QrCode,
   RefreshCw,
   ShieldCheck,
   Smartphone,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
 import { HanumPayBrand } from '@/components/HanumPayBrand';
 import VerifiableReceiptModal from '@/components/VerifiableReceiptModal';
 import { useHanumPay } from '@/lib/hanumpay-store';
+import {
+  HanumRole,
+  ROLE_DIRECTORY,
+  useHanumRole,
+} from '@/lib/role-context';
 import { QDAY_EXPLORER_URL, QDAY_FAUCET_URL, shortenAddress } from '@/lib/qday-constants';
 
-const NAV_GROUPS = [
-  {
-    label: 'My Shop',
-    items: [
-      { href: '/app/dashboard', label: 'Home', icon: LayoutDashboard },
-      { href: '/kasir', label: 'Mobile Cashier', icon: Smartphone },
-      { href: '/app/penjualan', label: 'Accept Payment', icon: QrCode },
-      { href: '/app/pinjaman', label: 'Working Capital', icon: FileCheck2 },
-    ],
-  },
-  {
-    label: 'Suppliers & Pool',
-    items: [
-      { href: '/app/restock', label: 'x402 Restock Agent', icon: Bot },
-      { href: '/app/identitas', label: 'Pay & Verify', icon: ShieldCheck },
-      { href: '/app/pool', label: 'Community Pool', icon: Landmark },
-    ],
-  },
-  {
-    label: 'Tools & Guides',
-    items: [
-      { href: '/stage', label: 'Live 2-Phone Demo', icon: Smartphone },
-      { href: '/app/docs', label: 'Guides & Tech', icon: BookOpen },
-    ],
-  },
-];
+const ROLE_NAV_GROUPS: Record<
+  HanumRole,
+  Array<{
+    label: string;
+    items: Array<{ href: string; label: string; icon: React.ComponentType<{ className?: string }> }>;
+  }>
+> = {
+  owner: [
+    {
+      label: 'My Shop',
+      items: [
+        { href: '/app/dashboard', label: 'Home', icon: LayoutDashboard },
+        { href: '/kasir', label: 'Mobile Cashier', icon: Smartphone },
+        { href: '/app/penjualan', label: 'Accept Payment', icon: QrCode },
+        { href: '/app/pinjaman', label: 'Working Capital', icon: FileCheck2 },
+        { href: '/app/restock', label: 'x402 Restock Agent', icon: Bot },
+        { href: '/app/staff', label: 'Staff & Roles', icon: Users },
+      ],
+    },
+    {
+      label: 'Suppliers & Pool',
+      items: [
+        { href: '/app/supplier', label: 'Supplier x402 Inbox', icon: PackageCheck },
+        { href: '/app/identitas', label: 'Pay & Verify', icon: ShieldCheck },
+        { href: '/app/pool', label: 'Community Pool', icon: Landmark },
+      ],
+    },
+    {
+      label: 'Tools & Guides',
+      items: [
+        { href: '/stage', label: 'Live 2-Phone Demo', icon: Smartphone },
+        { href: '/app/docs', label: 'Protocol Health', icon: BookOpen },
+      ],
+    },
+  ],
+  kasir: [
+    {
+      label: 'Mode Kasir (Restricted)',
+      items: [
+        { href: '/kasir', label: 'Cashier QR POS', icon: Smartphone },
+        { href: '/app/penjualan', label: 'Accept Payment', icon: QrCode },
+      ],
+    },
+  ],
+  supplier: [
+    {
+      label: 'Supplier (ERC-8004)',
+      items: [
+        { href: '/app/supplier', label: 'Overview & x402 Inbox', icon: PackageCheck },
+        { href: '/app/identitas', label: 'ERC-8004 Directory', icon: ShieldCheck },
+      ],
+    },
+    {
+      label: 'Tools & Guides',
+      items: [
+        { href: '/stage', label: 'Live 2-Phone Demo', icon: Smartphone },
+        { href: '/app/docs', label: 'Protocol Health', icon: BookOpen },
+      ],
+    },
+  ],
+  investor: [
+    {
+      label: 'Community Pool (LP)',
+      items: [
+        { href: '/app/pool', label: 'Pool Overview', icon: Landmark },
+        { href: '/app/docs', label: 'Protocol Health', icon: BookOpen },
+      ],
+    },
+    {
+      label: 'Tools & Guides',
+      items: [
+        { href: '/stage', label: 'Live 2-Phone Demo', icon: Smartphone },
+      ],
+    },
+  ],
+};
+
+const ROLE_SWITCH_ORDER: HanumRole[] = ['owner', 'kasir', 'supplier', 'investor'];
 
 const MOBILE_TABS = [
   { href: '/app/dashboard', label: 'Home', icon: LayoutDashboard },
@@ -74,9 +133,19 @@ export default function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { role, roleMeta, setRole, x402Orders } = useHanumRole();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [togglingPause, setTogglingPause] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const navGroups = ROLE_NAV_GROUPS[role];
+
+  function handleSwitchRole(nextRole: HanumRole) {
+    setRole(nextRole);
+    setMobileOpen(false);
+    router.push(ROLE_DIRECTORY[nextRole].defaultRoute);
+  }
 
   const {
     activeShopName,
@@ -118,13 +187,41 @@ export default function AppShell({
           </button>
         </div>
 
-        <nav className="mt-6 space-y-6" aria-label="Workspace navigation">
-          {NAV_GROUPS.map((navGroup) => (
+        {/* 1-Click 4-Role Switcher (Figma Multi-Role Workspace) */}
+        <div className="mt-4 rounded-xl border border-[#2A2C30] bg-[#1D1F23] p-2">
+          <p className="px-1.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#9AA09D]">
+            Active Role View
+          </p>
+          <div className="grid grid-cols-2 gap-1" data-testid="role-switcher">
+            {ROLE_SWITCH_ORDER.map((r) => {
+              const meta = ROLE_DIRECTORY[r];
+              const isCurrent = role === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  data-testid={`role-btn-${r}`}
+                  onClick={() => handleSwitchRole(r)}
+                  className={`rounded-lg px-2 py-1.5 text-left text-[11px] font-medium transition-colors cursor-pointer ${
+                    isCurrent
+                      ? 'bg-[#9FE8C3] text-[#151619] font-semibold'
+                      : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
+                  }`}
+                >
+                  {meta.shortTag}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <nav className="mt-5 space-y-5" aria-label="Workspace navigation">
+          {navGroups.map((navGroup) => (
             <div key={navGroup.label}>
-              <p className="px-3 text-[11px] font-medium text-white/45 mb-2">
+              <p className="px-3 text-[11px] font-medium text-[#7E8582] mb-1.5">
                 {navGroup.label}
               </p>
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {navGroup.items.map((item) => {
                   const active = pathname === item.href;
                   const Icon = item.icon;
@@ -133,7 +230,7 @@ export default function AppShell({
                       <Link
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors min-h-[42px] ${
+                        className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors min-h-[38px] ${
                           active
                             ? 'bg-white/10 text-white font-semibold'
                             : 'text-white/65 hover:text-white hover:bg-white/[0.05]'
@@ -150,6 +247,11 @@ export default function AppShell({
                         {item.href === '/app/pinjaman' && proposedLoan && (
                           <span className="text-[11px] font-semibold text-[#9FE8C3] whitespace-nowrap shrink-0">
                             1 offer
+                          </span>
+                        )}
+                        {item.href === '/app/supplier' && x402Orders.length > 0 && (
+                          <span className="rounded bg-[#9FE8C3]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#9FE8C3] shrink-0">
+                            {x402Orders.length}
                           </span>
                         )}
                       </Link>
