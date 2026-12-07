@@ -2,35 +2,34 @@
 
 ## How Community LP Yield Works
 
-Liquidity Providers (LPs) deposit `tUSD8` into `LoanPool.sol` and receive proportional pool shares. Yield is generated strictly from **real working-capital repayments** — not inflationary token emissions:
+Liquidity Providers (LPs) deposit `tUSD8` into `LoanPool.sol` and receive proportional pool shares. Yield is generated strictly from **real working-capital repayments** rather than inflationary token emissions:
 
 - Every loan carries an immutable **`5%` flat fee** on principal.
-- Working capital turns over in short restocking cycles (typically ~45–60 days per merchant cycle, or ~5–6 rotations per year).
-- At `50%–80%` active pool utilization (capped by contract at `80%` max TVL), annualized LP APY scales organically around **~8%–14% APY**, shared pro-rata by LP pool ownership.
-
-### Withdrawals & Liquidity Reserve
-- `LoanPool.sol` enforces a **`20%` idle liquidity buffer** (`80%` utilization cap) so LPs can withdraw available idle `tUSD8` without waiting for all active loans to settle.
-- If `availableIdleLiquidity < requestedWithdraw`, the UI surfaces available withdrawable liquidity and settles remaining withdrawals as merchants' incoming QR sales auto-repay `10%` per transaction.
+- Working capital turns over in short restocking cycles (~45-60 days per merchant cycle).
+- `LoanPool.sol` enforces a **`20%` idle liquidity buffer** (`MAX_EXPOSURE_BPS = 8000` / `80%` utilization cap) so LPs can withdraw idle `tUSD8` cleanly.
 
 ---
 
-## Risk Mitigation & Protocol Sustainability Roadmap
+## Agentic Payment Risk Model (OWASP & Visa Aligned)
 
-### Phase 1 — QDay Aevum Testnet MVP *(Current — Live)*
-- Four Foundry-tested contracts (`ERC8004Registry`, `SalesLedger`, `LoanPool`, `AIGuarantor`) deployed at Block `3310882` on Chain `44005`.
-- Gasless EIP-712 QR sales & loan acceptance relayers, community LP pool shares, and ERC-8004 Confirmation of Payee.
-- Economic guardrails active today: `30-day` shop history gate, `>= 5` unique buyers, `10%` of 30d revenue cap (`$500` ceiling), `80%` pool exposure cap, and merchant AI Kill Switch.
+Delegating supplier restocking to an autonomous AI agent introduces indirect prompt injection, spoofed payees, and Denial-of-Wallet loops. `AgentSessionVault.sol` mitigates each risk deterministically at the EVM layer:
 
-### Phase 2 — Closed-Loop Risk Hardening & Progressive KYB *(v2 Upgrade)*
-- **ERC-8004 Closed-Loop Supplier Escrow**: Upgrade `LoanPool.sol` so approved credit stays escrowed in the pool and settles `tUSD8` **exclusively to whitelisted wholesale suppliers** (`category == "supplier"`) verified in `ERC8004Registry` — eliminating cash-out and off-app transfer risk.
-- **Progressive / Tiered e-KYC & KYB**: Keep zero-KYC QR cashier onboarding during Days 1–30, then require a privacy-preserving e-KYC / distributor endorsement hash on `ERC8004Registry` to unlock live working capital at Day 30+.
-- **Graduated Credit Tiers & Default Hygiene**: Replace flat day-30 limits with tiered underwriting (`Tier 1: $25–$50` -> `Tier 2: $150` -> `Tier 3: $500` after on-time repayments) and automated inactivity/overdue flags recorded on the merchant's Credit Passport.
+- **Per-tx & rolling daily caps:** Blocks oversized prompt-injected invoices (`ExceedsPerTxCap`) and high-frequency micro-drains (`ExceedsDailyLimit`).
+- **ERC-8004 Confirmation of Payee:** Verifies supplier identity in HanumPay's `ERC8004Registry` and/or QDay's official ERC-8004 registry (`0xF45E...36Be`) before any `tUSD8` leaves.
+- **Session TTL & Instant Kill Switch:** Sessions auto-expire (`SessionExpired`) and can be revoked in one transaction by the merchant (`revokeSession` -> `SessionRevoked`).
 
-### Phase 3 — QDay Mainnet, Gas Abstraction & Treasury Sustainability *(Q1 2027)*
-- **Native Account Abstraction**: Migrate EOA relayers to `@qday-io/sdk` ERC-4337 Smart Accounts and native `USD8` Paymasters upon QDay's Q1 2027 SDK release.
-- **Sustainable Protocol Revenue**: Activate on-chain fee split on the `5%` flat credit fee (`4.0%` distributed to Community LPs, `1.0%` routed to the HanumPay Protocol Treasury & relayer reserve) alongside optional `0.1%–0.25%` B2B wholesale supplier settlement fees.
-- **Real-Time Event Indexing**: Replace `1,000`-block chunked `eth_getLogs` polling with dedicated subgraph/Envio indexing.
+---
 
-### Phase 4 — Distributor Network & Credit Passport Ecosystem
-- **Distributor-Sponsored Onboarding**: Enable regional FMCG distributors and merchant cooperatives to co-anchor merchant identity and earn origination rebates on verified inventory restocks.
-- **Portable Credit Passport API**: Expose permissioned, merchant-consented on-chain repayment proofs for external cooperatives, neo-banks, and supply-chain finance partners.
+## Phased Production Roadmap
+
+### Phase 1 - QDay Aevum Testnet MVP *(Current - Live)*
+- Five Foundry-verified contracts (`ERC8004Registry`, `SalesLedger`, `LoanPool`, `AIGuarantor`, and `AgentSessionVault`) live on Chain `44005` (`17/17` Foundry tests, `2,000` fuzz runs, `9/9` live verifier).
+- HTTP `x402` supplier & restock agent endpoints, 4-role Figma workspace, gasless EIP-712 relayers, and isolated `/stage` simulator.
+
+### Phase 2 - `IDRX` Rupiah Stablecoin, Live QRIS & Closed-Loop Escrow *(v2)*
+- Migrate domestic retail settlement token from `tUSD8` to Rupiah-pegged **`IDRX`** (1:1 IDR) for full Bank Indonesia compliance and zero USD FX spread.
+- Connect live BI-SNAP / QRIS acquiring webhooks settling `90%` shop / `10%` pool atomically, plus on-chain multi-wallet Staff RBAC.
+
+### Phase 3 - QDay Mainnet & Native Account Abstraction *(Q1 2027)*
+- Adopt `@qday-io/sdk` ERC-4337 Smart Accounts, native `USD8` Paymasters, and QDay's Phase 2 hybrid post-quantum signature path (`ECDSA + ML-DSA-65`).
+- Activate sustainable `4% LP / 1% Treasury` fee split and dedicated event indexing.
