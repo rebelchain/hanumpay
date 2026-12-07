@@ -33,5 +33,5 @@ AI model usage: **Yes** (Gemini underwriting/restock proposal drafting behind de
 ## Known open items & what was not tested
 
 - **External security audit:** Not audited (hackathon MVP).
-- **Primary user demand check:** Not run due to 4-day deadline (documented in `docs/RESEARCH.md` and `LIMITS.md`).
+- **Primary user demand check:** Not run during the build window (documented in `docs/problem-evidence.md` and `LIMITS.md`).
 - **Gate Q6 (Fresh-clone check & submission-day run):** Scheduled after Remotion demo video and final commit tag `v1.0-aevum-submission`.

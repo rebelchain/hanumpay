@@ -16,9 +16,9 @@
 
 ## Why
 
-Indonesia's micro, small, and medium enterprise (MSME) financing gap spans **$165 billion to $235 billion**, with roughly **47%** of credit demand unmet and **65% to 67%** of merchants operating informally without fixed bank collateral (World Bank/IFC, IMF/ADB/EY, and Bank Indonesia datasets; see [docs/RESEARCH.md](docs/RESEARCH.md)). When small shops run out of daily inventory, they face a second problem when automating wholesale restocking with AI assistants: OWASP identifies indirect prompt injection and Denial of Wallet (DoW) as top agentic payment threats, while Visa and Stripe emphasize that autonomous agents must never hold raw wallet keys without hard spend caps and instant revocation.
+Indonesia's micro, small, and medium enterprise (MSME) financing gap spans **$165 billion to $235 billion**, with roughly **47%** of credit demand unmet and **65% to 67%** of merchants operating informally without fixed bank collateral (World Bank/IFC, IMF/ADB/EY, and Bank Indonesia datasets; see [docs/problem-evidence.md](docs/problem-evidence.md)). When small shops run out of daily inventory, they face a second problem when automating wholesale restocking with AI assistants: OWASP identifies indirect prompt injection and Denial of Wallet (DoW) as top agentic payment threats, while Visa and Stripe emphasize that autonomous agents must never hold raw wallet keys without hard spend caps and instant revocation.
 
-*Transparency note:* Primary interviews with 5 micro-merchants were not conducted during the 4-day sprint before the 11 Dec 2026 deadline; problem sizing relies on the secondary institutional evidence cited above and in [docs/RESEARCH.md](docs/RESEARCH.md).
+*Transparency note:* Primary interviews with 5 micro-merchants were not conducted during the build window; problem sizing relies on the secondary institutional evidence cited above and in [docs/problem-evidence.md](docs/problem-evidence.md).
 
 ## How it works
 
@@ -58,7 +58,7 @@ node scripts/check-hygiene.mjs
 |---|---|
 | 1. User experience & presentation | Zero-wallet `/app/restock` x402 Restock & Attack Console, `/kasir` mobile POS, `/stage` 2-phone simulator, and [DESIGN.md](DESIGN.md) |
 | 2. Demo clear & well-structured | 60-second zero-wallet demo path on `/app/restock`, live Chain `44005` tx hashes in [PROOF.md](PROOF.md), and one-command [scripts/verify.sh](scripts/verify.sh) |
-| 3. Comprehensive documentation | Multi-file Auditor Suite: `README.md`, [PROOF.md](PROOF.md), [LIMITS.md](LIMITS.md), [THREAT_MODEL.md](THREAT_MODEL.md), [AI_USAGE.md](AI_USAGE.md), [docs/RESEARCH.md](docs/RESEARCH.md), [docs/QA.md](docs/QA.md) |
+| 3. Comprehensive documentation | Multi-file Auditor Suite: `README.md`, [PROOF.md](PROOF.md), [LIMITS.md](LIMITS.md), [THREAT_MODEL.md](THREAT_MODEL.md), [AI_USAGE.md](AI_USAGE.md), [docs/problem-evidence.md](docs/problem-evidence.md), [docs/QA.md](docs/QA.md) |
 | 4. Innovation & originality | Closed-loop MSME working capital + autonomous HTTP `402 -> AgentSessionVault -> 200` wholesale restocking |
 | 5. Technical quality & platform integration | `AgentSessionVault.sol` (scoped session keys, expiry, spend caps) + Official Aevum ERC-8004 bridge (`0xF45E...36Be`) + `shanghai` EVM + [GitHub Actions CI](.github/workflows/verify.yml) |
 | 6. Real-world utility & market potential | Evidence-backed Indonesian MSME working-capital gap (`$165B-$235B`) and distributor-anchored mainnet roadmap |
