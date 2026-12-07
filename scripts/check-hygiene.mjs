@@ -42,9 +42,22 @@ const DOC_FILES = [
   'THREAT_MODEL.md',
   'AI_USAGE.md',
   'DESIGN.md',
+  'docs/README.md',
+  'docs/architecture.md',
+  'docs/contracts-spec.md',
+  'docs/risk-and-economics.md',
+  'docs/deployment-guide.md',
   'docs/RESEARCH.md',
   'docs/QA.md',
 ];
+
+const blueprintsPath = path.join(ROOT, 'lib/hanumpay-blueprints.ts');
+if (fs.existsSync(blueprintsPath)) {
+  const bpText = fs.readFileSync(blueprintsPath, 'utf8');
+  if (/CLAUDE\.md/i.test(bpText)) {
+    errors.push('CLAUDE.md reference found inside lib/hanumpay-blueprints.ts');
+  }
+}
 
 const PLACEHOLDER_PATTERNS = [
   /<PASTE_[A-Z0-9_]+>/,
