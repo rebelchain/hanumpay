@@ -25,6 +25,7 @@ const FORBIDDEN_FILES = new Set([
   'AGENTS.md',
   'GEMINI.md',
   'metadata.json',
+  'RESEARCH.md',
 ]);
 
 for (const file of trackedFiles) {
@@ -47,7 +48,7 @@ const DOC_FILES = [
   'docs/contracts-spec.md',
   'docs/risk-and-economics.md',
   'docs/deployment-guide.md',
-  'docs/RESEARCH.md',
+  'docs/problem-evidence.md',
   'docs/QA.md',
 ];
 
