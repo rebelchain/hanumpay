@@ -10,6 +10,7 @@ import {
   TUSD8_CONTRACT,
 } from '@/lib/qday-constants';
 import { LandingHeader } from '@/components/landing/LandingHeader';
+import { ScrollProgressBar } from '@/components/landing/ScrollProgressBar';
 import { HanumPayBrand } from '@/components/HanumPayBrand';
 import { HeroCreditCalculator } from '@/components/landing/HeroCreditCalculator';
 import { LiveTicker } from '@/components/landing/LiveTicker';
@@ -197,6 +198,7 @@ const FAQS = [
 export default function LandingPage() {
   return (
     <div className="font-landing min-h-screen overflow-x-clip bg-white text-[#151619] antialiased selection:bg-[#9FE8C3] selection:text-[#151619]">
+      <ScrollProgressBar />
       <LandingHeader />
 
       {/* 1. HERO BAND (Mint-Emerald #9FE8C3 + Staircase HeroBars) */}
