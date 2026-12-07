@@ -81,32 +81,46 @@ node scripts/check-hygiene.mjs
 
 ## Architecture
 
-```text
-+---------------------------------------------------------------------------------+
-|                    CLIENT LAYER (Next.js 15 + Tailwind v4)                      |
-|  /app/restock (x402 Restock & Session Vault)  |  /kasir (Mobile POS)            |
-|  /app/dashboard  |  /app/pinjaman  |  /app/identitas  |  /stage (2-Phone Demo)  |
-+---------------------------------+-----------------------------------------------+
-                                  | HTTP x402 / EIP-712
-                                  v
-+---------------------------------------------------------------------------------+
-|                   NEXT.JS API & AUTONOMOUS AGENT LAYER                          |
-|  POST /api/x402/supplier/order   (HTTP 402 challenge + Chain 44005 receipt check)|
-|  POST /api/x402/agent/restock    (Autonomous x402 loop + adversarial red-team)  |
-|  POST /api/relay/record-sale     (Gasless EIP-712 sales relayer)                |
-|  POST /api/agent/audit & /cron   (Gemini summary + deterministic fallback)      |
-+---------------------------------+-----------------------------------------------+
-                                  | viem (HTTPS Polling, Chain 44005, shanghai EVM)
-                                  v
-+---------------------------------------------------------------------------------+
-|                     QDAY AEVUM TESTNET SMART CONTRACTS                          |
-|  AgentSessionVault.sol  --> Enforces per-tx cap, daily cap, expiry, ERC-8004,   |
-|                             replay nonce, and instant merchant revokeSession()  |
-|  ERC8004Registry.sol    --> Bridges Official Aevum ERC-8004 (0xF45E...36Be)     |
-|  SalesLedger.sol        --> Gasless 30d cashflow + >=5 unique buyer sybil gate  |
-|  LoanPool.sol           --> 5% flat fee, 10% auto-repay, 80% exposure cap       |
-|  AIGuarantor.sol        --> 10% revenue cap ($500 max), 10/day limit, pause     |
-+---------------------------------------------------------------------------------+
+```mermaid
+flowchart TD
+    subgraph Client["Multi-Role Client Workspace (Next.js 15 + Tailwind v4)"]
+        Owner["Merchant Owner (/app/dashboard, /app/restock, /app/staff)"]
+        Kasir["Mode Kasir (/kasir POS)"]
+        SupplierUI["Supplier x402 Inbox (/app/supplier)"]
+        LPUI["Investor LP (/app/pool)"]
+        Sandbox["Isolated Zero-Wallet Sandbox (/stage)"]
+    end
+
+    subgraph API["HTTP x402, Relayer & AI Layer"]
+        X402Order["POST /api/x402/supplier/order (HTTP 402 -> 200)"]
+        X402Agent["POST /api/x402/agent/restock (Autonomous Executor)"]
+        Relayer["POST /api/relay/* (Gasless EIP-712)"]
+        Gemini["POST /api/agent/* (Gemini Audit + Deterministic Fallback)"]
+    end
+
+    subgraph Chain["QDay Aevum Testnet (Chain ID 44005 · shanghai EVM)"]
+        Vault["AgentSessionVault.sol (0x3b27...489F · Caps, TTL, Kill Switch)"]
+        ERC8004["ERC8004Registry.sol + Official Aevum ERC-8004 (0xF45E...36Be)"]
+        Ledger["SalesLedger.sol (30d Cashflow & >=5 Unique Buyers)"]
+        Pool["LoanPool.sol (tUSD8 Treasury · 5% Flat Fee · 80% Cap)"]
+        Guarantor["AIGuarantor.sol (10% Revenue Cap · $500 Max · AI Pause)"]
+    end
+
+    Owner --> X402Agent
+    X402Agent -->|"1. Request SKU"| X402Order
+    X402Order -->|"2. HTTP 402 Invoice"| X402Agent
+    X402Agent -->|"3. executeX402Payment()"| Vault
+    Vault -->|"Verify Supplier CoP"| ERC8004
+    Vault -->|"4. Mined tUSD8 Receipt"| SupplierUI
+    Vault -->|"5. X-PAYMENT Proof -> 200 OK"| X402Order
+
+    Kasir -->|"EIP-712 Signed QR Sale"| Relayer
+    Relayer -->|"recordSale()"| Ledger
+    Ledger -->|"10% Auto-Repay"| Pool
+    Ledger -->|"Read 30d Stats"| Guarantor
+    Gemini -->|"Draft Underwriting Summary"| Guarantor
+    Guarantor -->|"proposeLoan()"| Pool
+    LPUI -->|"deposit() / withdraw()"| Pool
 ```
 
 ### QDay Aevum Testnet addresses (Chain ID `44005`)

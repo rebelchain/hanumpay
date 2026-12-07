@@ -6,39 +6,46 @@ HanumPay connects a 4-role Next.js 15 workspace, HTTP `x402` + EIP-712 APIs, and
 
 ## High-Level Data Flow
 
-```text
-+-----------------------------------------------------------------------------------+
-|               MULTI-ROLE CLIENT WORKSPACE (Next.js 15 + Tailwind v4)              |
-|  Owner (/app/dashboard, /app/restock, /app/staff, /app/pinjaman)                  |
-|  Kasir (/kasir) | Supplier (/app/supplier) | LP (/app/pool) | Sandbox (/stage)    |
-+-------------------------------+-------------------------------+-------------------+
-                                | HTTP x402 / EIP-712           | REST / RPC
-                                v                               v
-+---------------------------------------+       +-----------------------------------+
-|      x402 & GASLESS RELAYER API       |       |      GEMINI AI UNDERWRITING       |
-|  - /api/x402/supplier/order (HTTP 402)|       |  - /api/agent/audit (summary)     |
-|  - /api/x402/agent/restock (executor) |       |  - /api/agent/red-team (guardrail)|
-|  - /api/relay/record-sale (EIP-712)   |       |  - /api/agent/cron (eligibility)  |
-|  - /api/relay/accept-loan (EIP-712)   |       |    Deterministic EVM fallback     |
-+-------------------+-------------------+       +-----------------+-----------------+
-                    | viem (HTTPS Polling, Chain 44005, shanghai EVM)
-                    v
-+-----------------------------------------------------------------------------------+
-|          QDAY AEVUM TESTNET SMART CONTRACTS (Blocks 3310882 & 5083823)            |
-|                                                                                   |
-|  +-----------------------+  scoped tUSD8   +-----------------------------------+  |
-|  | AgentSessionVault.sol | --------------> | Verified ERC-8004 Supplier        |  |
-|  | - maxPerTx, dailyLimit|                 | - ERC8004Registry (0x5533...09c9) |  |
-|  | - expiresAt, revoke() |                 | - Official Aevum (0xF45E...36Be)  |  |
-|  +-----------------------+                 +-----------------------------------+  |
-|                                                                                   |
-|  +------------------+   10% Auto-Repay     +-----------------------------------+  |
-|  | SalesLedger.sol  | -------------------> | LoanPool.sol                      |  |
-|  | - recordSale()   | <------------------- | - 5% flat fee, 80% exposure cap   |  |
-|  +------------------+    proposeLoan()     +-----------------------------------+  |
-|           ^                                                 ^                     |
-|           +---------------- AIGuarantor.sol ----------------+                     |
-+-----------------------------------------------------------------------------------+
+```mermaid
+flowchart TD
+    subgraph Client["Multi-Role Client Workspace (Next.js 15 + Tailwind v4)"]
+        Owner["Merchant Owner (/app/dashboard, /app/restock, /app/staff)"]
+        Kasir["Mode Kasir (/kasir POS)"]
+        SupplierUI["Supplier x402 Inbox (/app/supplier)"]
+        LPUI["Investor LP (/app/pool)"]
+        Sandbox["Isolated Zero-Wallet Sandbox (/stage)"]
+    end
+
+    subgraph API["HTTP x402, Relayer & AI Layer"]
+        X402Order["POST /api/x402/supplier/order (HTTP 402 -> 200)"]
+        X402Agent["POST /api/x402/agent/restock (Autonomous Executor)"]
+        Relayer["POST /api/relay/* (Gasless EIP-712)"]
+        Gemini["POST /api/agent/* (Gemini Audit + Deterministic Fallback)"]
+    end
+
+    subgraph Chain["QDay Aevum Testnet (Chain ID 44005 · shanghai EVM)"]
+        Vault["AgentSessionVault.sol (0x3b27...489F · Caps, TTL, Kill Switch)"]
+        ERC8004["ERC8004Registry.sol + Official Aevum ERC-8004 (0xF45E...36Be)"]
+        Ledger["SalesLedger.sol (30d Cashflow & >=5 Unique Buyers)"]
+        Pool["LoanPool.sol (tUSD8 Treasury · 5% Flat Fee · 80% Cap)"]
+        Guarantor["AIGuarantor.sol (10% Revenue Cap · $500 Max · AI Pause)"]
+    end
+
+    Owner --> X402Agent
+    X402Agent -->|"1. Request SKU"| X402Order
+    X402Order -->|"2. HTTP 402 Invoice"| X402Agent
+    X402Agent -->|"3. executeX402Payment()"| Vault
+    Vault -->|"Verify Supplier CoP"| ERC8004
+    Vault -->|"4. Mined tUSD8 Receipt"| SupplierUI
+    Vault -->|"5. X-PAYMENT Proof -> 200 OK"| X402Order
+
+    Kasir -->|"EIP-712 Signed QR Sale"| Relayer
+    Relayer -->|"recordSale()"| Ledger
+    Ledger -->|"10% Auto-Repay"| Pool
+    Ledger -->|"Read 30d Stats"| Guarantor
+    Gemini -->|"Draft Underwriting Summary"| Guarantor
+    Guarantor -->|"proposeLoan()"| Pool
+    LPUI -->|"deposit() / withdraw()"| Pool
 ```
 
 ---
