@@ -6,6 +6,8 @@ import {
   TUSD8_CONTRACT,
 } from './qday-constants';
 
+export const SESSION_VAULT_DEPLOY_BLOCK = BigInt(5083823);
+
 export const AGENT_SESSION_VAULT_ABI = [
   {
     type: 'function',
@@ -43,6 +45,39 @@ export const AGENT_SESSION_VAULT_ABI = [
   },
   {
     type: 'function',
+    name: 'getMerchantSessions',
+    stateMutability: 'view',
+    inputs: [{ name: 'merchant', type: 'address' }],
+    outputs: [{ name: '', type: 'bytes32[]' }],
+  },
+  {
+    type: 'function',
+    name: 'getSession',
+    stateMutability: 'view',
+    inputs: [{ name: 'sessionId', type: 'bytes32' }],
+    outputs: [
+      {
+        name: '',
+        type: 'tuple',
+        components: [
+          { name: 'merchant', type: 'address' },
+          { name: 'agent', type: 'address' },
+          { name: 'allowedSupplier', type: 'address' },
+          { name: 'maxPerTx', type: 'uint256' },
+          { name: 'dailyLimit', type: 'uint256' },
+          { name: 'expiresAt', type: 'uint256' },
+          { name: 'createdAt', type: 'uint256' },
+          { name: 'totalSpent', type: 'uint256' },
+          { name: 'txCount', type: 'uint256' },
+          { name: 'requireOfficialERC8004', type: 'bool' },
+          { name: 'active', type: 'bool' },
+          { name: 'revoked', type: 'bool' },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'function',
     name: 'remainingDailyBudget',
     stateMutability: 'view',
     inputs: [{ name: 'sessionId', type: 'bytes32' }],
@@ -54,6 +89,20 @@ export const AGENT_SESSION_VAULT_ABI = [
     stateMutability: 'view',
     inputs: [{ name: 'sessionId', type: 'bytes32' }],
     outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'event',
+    name: 'SessionPaymentExecuted',
+    inputs: [
+      { name: 'sessionId', type: 'bytes32', indexed: true },
+      { name: 'merchant', type: 'address', indexed: true },
+      { name: 'agent', type: 'address', indexed: true },
+      { name: 'supplier', type: 'address', indexed: false },
+      { name: 'supplierName', type: 'string', indexed: false },
+      { name: 'amount', type: 'uint256', indexed: false },
+      { name: 'invoiceId', type: 'bytes32', indexed: false },
+      { name: 'timestamp', type: 'uint256', indexed: false },
+    ],
   },
 ] as const;
 
