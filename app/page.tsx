@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, BookOpen, Code2, Plus } from 'lucide-react';
 import {
+  DEPLOYED_CONTRACTS,
   HANUMPAY_GITHUB_URL,
   HANUMPAY_GITBOOK_URL,
   QDAY_EXPLORER_URL,
@@ -49,8 +50,13 @@ const HOW_STEPS = [
   },
   {
     num: '04',
-    title: 'Verified supplier pay & auto-repayment',
-    body: 'Credit funds pay whitelisted wholesale suppliers via ERC8004Registry.sol Confirmation of Payee. Every future QR sale automatically deducts 10% toward repayment until settled.',
+    title: 'Scoped HTTP x402 supplier restock',
+    body: 'Merchants mint a time-limited, spend-capped session key in AgentSessionVault.sol. An autonomous Restock Agent negotiates HTTP 402 Payment Required wholesale invoices and settles tUSD8 only to ERC-8004 verified suppliers.',
+  },
+  {
+    num: '05',
+    title: 'Automatic 10% repayment & Credit Passport',
+    body: 'Every future QR sale automatically routes 10% toward loan settlement with zero fixed due dates and zero late penalties, minting an On-Chain Credit Passport once repaid.',
   },
 ];
 
@@ -62,17 +68,31 @@ const SAFETY_PRINCIPLES = [
   },
   {
     num: '02',
-    title: 'Merchant-controlled AI Pause switch',
-    body: 'Shop owners hold sovereign control via AIGuarantor.setAgentPaused(true). When paused, new AI credit proposals are blocked on-chain while daily QR sales continue uninterrupted.',
+    title: 'Scoped x402 Session Vault & Kill Switch',
+    body: 'AgentSessionVault.sol enforces per-transaction caps, rolling daily budgets (Denial-of-Wallet defense), session expiry, ERC-8004 payee checks, invoice replay protection, and an instant merchant revokeSession() kill switch.',
   },
   {
     num: '03',
-    title: 'Auditable receipts & Credit Passport',
-    body: 'Every QR sale, credit disbursement, and wholesale supplier settlement issues a verifiable receipt tied directly to ERC-8004 identity records on QDay Chain ID 44005.',
+    title: 'Sovereign AI Pause & Credit Passport',
+    body: 'Shop owners hold full control via AIGuarantor.setAgentPaused(true), while every QR sale, x402 supplier settlement, and repaid facility leaves a verifiable trail on QDay Chain ID 44005.',
   },
 ];
 
 const CONTRACT_CARDS = [
+  {
+    tag: 'SCOPED x402 VAULT',
+    name: 'AgentSessionVault.sol',
+    summary:
+      'Enforces per-tx caps, daily limits, expiry, ERC-8004 supplier verification, replay nonces, and an instant kill switch for HTTP x402 restocking.',
+    stats: [
+      { label: 'Protocol', value: 'HTTP x402' },
+      { label: 'Guardrails', value: '5 EVM checks' },
+      { label: 'Fuzz suite', value: '2,000 runs' },
+      { label: 'Kill switch', value: 'revokeSession()' },
+    ],
+    href: '/app/restock',
+    linkLabel: 'Open x402 console',
+  },
   {
     tag: 'REVENUE PROOF',
     name: 'SalesLedger.sol',
@@ -81,7 +101,7 @@ const CONTRACT_CARDS = [
     stats: [
       { label: 'Window', value: '30 days' },
       { label: 'Unique buyers', value: 'Min 5' },
-      { label: 'Ticket size', value: '$0.10–$500' },
+      { label: 'Ticket size', value: '$0.10-$500' },
       { label: 'Gas cost', value: 'Gasless (Relayer)' },
     ],
     href: '/app/penjualan',
@@ -98,8 +118,8 @@ const CONTRACT_CARDS = [
       { label: 'Daily quota', value: '10 / day' },
       { label: 'Owner control', value: 'AI Pause' },
     ],
-    href: '/app/docs',
-    linkLabel: 'Test AI red-team',
+    href: '/app/pinjaman',
+    linkLabel: 'Inspect underwriting',
   },
   {
     tag: 'LIQUIDITY VAULT',
@@ -119,11 +139,11 @@ const CONTRACT_CARDS = [
     tag: 'PAYEE CHECK',
     name: 'ERC8004Registry.sol',
     summary:
-      'Resolves verified wholesale supplier names against registered wallet addresses before funds move, preventing spoofing and mis-transfers.',
+      'Resolves verified wholesale supplier names against registered wallet addresses and bridges Official Aevum ERC-8004 before funds move.',
     stats: [
       { label: 'Privacy', value: 'keccak256' },
       { label: 'Payee check', value: 'Always on' },
-      { label: 'Identity', value: 'ERC-8004' },
+      { label: 'Official bridge', value: '0xF45E...36Be' },
       { label: 'Credit Passport', value: 'On payoff' },
     ],
     href: '/app/identitas',
@@ -133,36 +153,44 @@ const CONTRACT_CARDS = [
 
 const BUILT_FOR_ITEMS = [
   { label: 'Network', name: 'QDay Aevum 44005' },
+  { label: 'Agentic Rail', name: 'HTTP x402 + Session Keys' },
   { label: 'Settlement', name: 'tUSD8 Stablecoin' },
-  { label: 'Identity', name: 'ERC-8004 Payee Check' },
-  { label: 'Gasless', name: 'EIP-712 Relayer' },
-  { label: 'Security', name: 'Foundry + Gemini Audit' },
+  { label: 'Identity', name: 'ERC-8004 Official + CoP' },
+  { label: 'Verification', name: '17/17 Foundry (2k Fuzz)' },
 ];
 
 const FAQS = [
   {
     q: 'What is HanumPay in plain terms?',
-    a: 'HanumPay turns a small shop’s daily QR payment volume into an honest tUSD8 working-capital credit line with a 5% flat fee, 10% automatic repayment per sale, and ERC-8004 supplier Confirmation of Payee.',
+    a: 'HanumPay turns a small shop’s daily QR payment volume into a tUSD8 working-capital credit line (5% flat fee, 10% auto-repay per sale) and lets an autonomous AI Restock Agent pay verified wholesale suppliers via HTTP x402 inside a strict Solidity session vault.',
+  },
+  {
+    q: 'How does autonomous HTTP x402 wholesale restocking keep merchant funds safe?',
+    a: 'Instead of handing an AI assistant a raw private key, the merchant creates a scoped session in AgentSessionVault.sol (0x3b27...489F) with a hard per-tx cap, daily limit, expiry timestamp, and ERC-8004 verified supplier check. Any prompt-injected overcharge, spoofed wallet, or replayed invoice reverts deterministically on-chain, and the merchant can revoke the session in one click.',
   },
   {
     q: 'How does up to $500 working capital unlock without physical collateral?',
     a: 'AIGuarantor.sol reads SalesLedger.sol directly. Once a shop proves at least 5 distinct buyers over 30 days, its credit limit unlocks at 10% of trailing 30-day revenue, capped at $500 tUSD8.',
   },
   {
-    q: 'Can the AI raise fees or force an unauthorized loan?',
-    a: 'No. The 5% flat fee cap and 10% repayment split are hardcoded in LoanPool.sol. The merchant must also sign an EIP-712 approval and can pause AI access at any time.',
+    q: 'Can an AI agent raise loan fees or drain working capital?',
+    a: 'No. LoanPool.sol hardcodes the 5% flat fee and 10% repayment split, while AgentSessionVault.sol enforces session spend caps and ERC-8004 payee verification before any tUSD8 transfer executes—proven across 2,000 Foundry fuzz runs and a negative-control test.',
   },
   {
-    q: 'Why does supplier checkout use ERC-8004 verification?',
-    a: 'Blockchain transfers cannot be reversed if sent to a spoofed address. ERC8004Registry.sol matches human-readable supplier names like "Pak Joko Distributor" to verified wallets before funds leave.',
+    q: 'Why does supplier checkout combine HanumPay CoP and Official Aevum ERC-8004?',
+    a: 'Blockchain transfers are irreversible if sent to a spoofed hex address. HanumPay verifies human-readable supplier handles on ERC8004Registry.sol and bridges QDay’s official ERC-8004 Identity Registry (0xF45E...36Be) before funds leave.',
   },
   {
     q: 'What happens during a slow week with fewer customers?',
     a: 'Repayment automatically pauses when no QR sales come in, because deductions only occur per transaction. There are zero fixed due dates and zero late penalties.',
   },
   {
-    q: 'What is live on QDay Aevum Testnet right now?',
-    a: 'Direct wallet connection to QDay Aevum Testnet (Chain ID 44005) reads live tQDAY and tUSD8 balances, alongside EIP-712 signature verification, Gemini red-team guardrail testing, and the 2-phone interactive simulator.',
+    q: 'What is the difference between /app/* and the /stage simulator?',
+    a: 'Every screen under /app/* (Owner, Mode Kasir, Supplier x402 Inbox, Community Pool, and Docs) connects strictly to real live state on QDay Aevum Testnet (Chain ID 44005). All simulated zero-wallet sandbox scenarios are isolated strictly inside /stage.',
+  },
+  {
+    q: 'How can judges verify live QDay Aevum activity in 30 seconds?',
+    a: 'Run bash scripts/verify.sh from the repository to check Chain ID 0xabe5 (44005), live bytecode across all deployed contracts, mined transaction receipts, HTTP 402 challenge enforcement, and prompt-injection blocking—or open /stage for an instant browser walkthrough.',
   },
 ];
 
@@ -188,9 +216,10 @@ export default function LandingPage() {
               </Reveal>
 
               <Reveal delay={0.08} y={18}>
-                <p className="mt-6 max-w-[42ch] text-[16px] sm:text-[18px] leading-[1.55] font-medium text-[#1C1C1C]/80">
+                <p className="mt-6 max-w-[44ch] text-[16px] sm:text-[18px] leading-[1.55] font-medium text-[#1C1C1C]/80">
                   HanumPay records micro-merchant QR sales on QDay, unlocks contract-capped tUSD8
-                  credit through an AI Guarantor, and auto-repays 10% per sale.
+                  working capital, and automates wholesale restocking via HTTP x402 scoped session
+                  keys.
                 </p>
               </Reveal>
 
@@ -342,12 +371,12 @@ export default function LandingPage() {
             <SectionHead
               tone="mint"
               eyebrow="ON-CHAIN CONTRACTS"
-              title="Four audited contracts. Zero custodial middlemen."
-              note="Every credit ceiling, sybil filter, and ERC-8004 supplier payee check is enforced directly in Solidity on QDay."
+              title="Five Foundry-verified contracts. Zero custodial middlemen."
+              note="Every credit ceiling, sybil filter, x402 session cap, and ERC-8004 supplier payee check is enforced directly in Solidity on QDay Chain 44005."
             />
           </Reveal>
 
-          <div className="mt-12 sm:mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-12 sm:mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {CONTRACT_CARDS.map((card, idx) => (
               <Reveal key={card.name} delay={idx * 0.06} className="h-full min-w-0">
                 <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-[0_12px_36px_rgb(15_90_54/0.08)]">
@@ -481,10 +510,10 @@ export default function LandingPage() {
               <div className="min-w-0 max-w-[60ch]">
                 <Eyebrow>OPEN SOURCE &amp; DOCUMENTATION</Eyebrow>
                 <h3 className="mt-2.5 text-[22px] sm:text-[26px] font-medium tracking-[-0.025em] text-[#151619]">
-                  Inspect the protocol docs and audited source code.
+                  Inspect the protocol docs and Foundry-verified source code.
                 </h3>
                 <p className="mt-1.5 text-[14px] leading-[1.6] text-[#5C6260]">
-                  Explore QDay Aevum architecture on GitBook or review the Solidity ^0.8.24 contracts, Foundry tests, and Next.js relayer on GitHub.
+                  Explore QDay Aevum architecture on GitBook or review all five Solidity ^0.8.24 contracts, 2,000-run Foundry fuzz suite, and HTTP x402 endpoints on GitHub.
                 </p>
               </div>
 
@@ -529,21 +558,26 @@ export default function LandingPage() {
           </div>
 
           <div>
-            <Eyebrow>SIMULATOR</Eyebrow>
+            <Eyebrow>WORKSPACE &amp; DEMO</Eyebrow>
             <ul className="mt-4 space-y-2.5 text-[14px] text-[#5C6260]">
               <li>
                 <Link href="/stage" className="hover:text-[#151619]">
-                  2-Phone Live Simulator
+                  2-Phone Sandbox (/stage)
                 </Link>
               </li>
               <li>
                 <Link href="/app/dashboard" className="hover:text-[#151619]">
-                  Merchant Overview
+                  Merchant Owner Live
                 </Link>
               </li>
               <li>
-                <Link href="/app/penjualan" className="hover:text-[#151619]">
-                  QR Sales Cashier
+                <Link href="/app/restock" className="hover:text-[#151619]">
+                  x402 Restock Console
+                </Link>
+              </li>
+              <li>
+                <Link href="/app/supplier" className="hover:text-[#151619]">
+                  Supplier x402 Inbox
                 </Link>
               </li>
               <li>
@@ -600,6 +634,17 @@ export default function LandingPage() {
           <div>
             <Eyebrow>QDAY 44005</Eyebrow>
             <ul className="mt-4 space-y-2.5 text-[14px] text-[#5C6260]">
+              <li>
+                <a
+                  href={`${QDAY_EXPLORER_URL}/address/${DEPLOYED_CONTRACTS.agentSessionVault}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#151619]"
+                >
+                  <span>AgentSessionVault</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </li>
               <li>
                 <a
                   href={`${QDAY_EXPLORER_URL}/address/${TUSD8_CONTRACT.address}`}
