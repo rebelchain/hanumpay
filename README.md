@@ -25,15 +25,7 @@ Choose the fastest path to verify HanumPay:
 
 ## Contents
 
-- [Judge quickstart (60-second test)](#judge-quickstart-60-second-test)
-- [Why](#why)
-- [How it works](#how-it-works)
-- [Verify it yourself](#verify-it-yourself)
-- [Check by criterion](#check-by-criterion)
-- [Architecture](#architecture)
-- [Prior art](#prior-art)
-- [What is real today](#what-is-real-today)
-- [Local setup](#local-setup)
+[Judge quickstart](#judge-quickstart-60-second-test) · [Why](#why) · [How it works](#how-it-works) · [Verify it yourself](#verify-it-yourself) · [Check by criterion](#check-by-criterion) · [Architecture](#architecture) · [Prior art](#prior-art) · [What is real today](#what-is-real-today) · [Local setup](#local-setup) · [Disclosures](#disclosures)
 
 ---
 
@@ -171,3 +163,14 @@ forge script script/DeploySessionVault.s.sol --rpc-url https://rpc-test.qday.inf
 ```
 
 Then set `NEXT_PUBLIC_AGENT_SESSION_VAULT_ADDRESS` in `.env.local` and Vercel environment variables.
+
+---
+
+## Disclosures
+
+- **Testnet-only & unaudited status:** All five smart contracts run on QDay Aevum Testnet (Chain ID `44005`) using `tUSD8` test tokens only. They are unaudited hackathon MVP code and must never be used with real mainnet funds.
+- **Live vs. simulated boundary:** Every route under `/app/*` reads and writes strictly live Chain `44005` state with zero seeded mock rows. Zero-wallet sandbox scenarios are isolated inside `/stage`. Indonesian QRIS fiat acquiring is simulated via the backend testnet relayer, and domestic retail compliance (`IDRX` Rupiah stablecoin migration) is planned for v2. See [LIMITS.md](LIMITS.md).
+- **App-Layer Staff RBAC:** Role permissions on `/app/staff` (`Owner`, `Manager`, `Kasir`) are enforced at the web application layer. On-chain settlement in `SalesLedger.sol` binds per shop wallet, while autonomous agent spend caps, expiry, ERC-8004 payee checks, and instant revocation are enforced on-chain per session key in `AgentSessionVault.sol`.
+- **Research transparency:** Primary field interviews with micro-merchants were not conducted during the hackathon build window; problem sizing relies on secondary institutional datasets cited in [docs/problem-evidence.md](docs/problem-evidence.md).
+- **AI usage disclosure:** AI-assisted engineering tools were used under human direction and verification during development. Inside the product, Gemini generates optional plain-language underwriting summaries while deterministic Solidity contracts hold exclusive authority over irreversible fund movements. See [AI_USAGE.md](AI_USAGE.md).
+- **Hackathon provenance & license:** Developed during Aevum Builder Challenge #1 (16 Nov to 11 Dec 2026) and released under the [MIT License](LICENSE).
