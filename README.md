@@ -123,52 +123,37 @@ flowchart TD
     LPUI -->|"deposit() / withdraw()"| Pool
 ```
 
-## Worked Example
+### Worked example (End-to-End Flow)
 
-To see how all four roles (**Investor LP**, **Kasir**, **Merchant Owner**, and **Supplier**) work together in a single closed loop, follow **Warung Sari**—a micro-merchant operating on QDay Aevum Testnet (`Chain 44005`):
+How all four roles interact in one closed loop for a micro-merchant (`Warung Sari`) on QDay Aevum Testnet (Chain `44005`):
 
-**Investor LP funds the pool (`/app/pool`):**
+```mermaid
+sequenceDiagram
+    autonumber
+    participant LP as Investor (LP)
+    participant Kasir as Kasir (/kasir)
+    participant Owner as Warung Owner
+    participant AI as AI Restock Agent
+    participant Sup as Verified Supplier
 
-Budi (LP) deposits **`$1,000 tUSD8`** into `LoanPool.sol`. The contract enforces an **80% max utilization cap** (`$800 tUSD8` lendable) while keeping **20% (`$200 tUSD8`)** as an idle liquidity reserve for safe withdrawals.
+    LP->>Owner: Deposit $1,000 tUSD8 to LoanPool (80% utilization cap)
+    Kasir->>Owner: 30d gasless QR sales = $1,000 (12 unique buyers, $0 gas)
+    Owner->>Owner: Unlock $100 loan (10% rev cap, 5% flat fee, 0% penalty)
+    Owner->>AI: Mint session ($10/tx, $25/day, 24h TTL, ERC-8004 only)
+    AI->>Sup: Order $8 -> HTTP 402 -> Vault pays -> HTTP 200 OK
+    AI--xSup: Prompt-injection $50 -> Reverted ($0 moved) + Kill Switch
+    Kasir->>LP: Next $20 sale -> $18 to warung, $2 (10%) auto-repay
 
-**Kasir records gasless daily QR sales (`/kasir`):**
+```
 
-Over **30 days**, Warung Sari's cashier processes **`$1,000 tUSD8`** in counter sales across **12 unique buyers**. Customer identifiers are hashed locally (`keccak256`) and settled through the EIP-712 relayer (`POST /api/relay/*`) into `SalesLedger.sol` with **`$0 tQDAY` gas** paid by the merchant.
-
-**Merchant unlocks revenue-backed working capital (`/app/dashboard`):**
-
-Because Warung Sari meets the on-chain underwriting criteria (`>= 30 days` history and `>= 5` unique buyers), AI drafts a plain-language summary and `AIGuarantor.sol` proposes a loan to `LoanPool.sol`. Capped at `10%` of 30-day revenue (max `$500`), Warung Sari receives **`$100 tUSD8`** with zero collateral, a **`5%` flat fee** (`$105 tUSD8` total repayment), and **`0%` late penalties**.
-
-**Merchant mints a scoped session for the AI Restock Agent (`/app/restock`):**
-
-Instead of exposing her main wallet key, Ibu Sari creates a bounded session in `AgentSessionVault.sol`: **`$10` per-tx cap**, **`$25` daily limit**, **24-hour expiry**, and an approved ERC-8004 supplier (`Toko Berkah Malang`, verified via Official Aevum ERC-8004 `0xF45E...36Be`).
-
-**Autonomous HTTP `x402` wholesale restock (`/app/restock` -> `/app/supplier`):**
-
-When coffee stock runs low, the Restock Agent requests **`$8 tUSD8`** of inventory from `POST /api/x402/supplier/order`:
-
-- The supplier endpoint responds with **`HTTP 402 Payment Required`** and an invoice.
-- The agent calls `executeX402Payment()` on `AgentSessionVault.sol`, which verifies the `$8 <= $10` cap, daily budget, active expiry, invoice replay guard, and ERC-8004 Confirmation of Payee.
-- **`$8 tUSD8`** settles on-chain to `Toko Berkah Malang`. The agent submits the `X-PAYMENT` proof, receives **`HTTP 200 OK`**, and the paid order appears in `/app/supplier`.
-
-**Prompt-injection defense & Kill Switch:**
-
-If a prompt-injection attack tricks the AI into requesting **`$50 tUSD8`** (or paying an unverified address), `AgentSessionVault.sol` deterministically reverts (`ExceedsPerTxCap`) with **`$0.00 tUSD8` moved**. If Ibu Sari suspects any anomaly, clicking **Kill Switch** (`revokeSession()`) permanently locks the session on-chain.
-
-**Automatic repayment back to the pool (`/kasir` -> `/app/pool`):**
-
-The next day, a customer pays **`$20 tUSD8`** at `/kasir`. `SalesLedger.sol` automatically routes **10% (`$2 tUSD8`)** to `LoanPool.sol` (reducing the balance to `$103`) and **`$18 tUSD8`** to Warung Sari. Once `$105` is repaid, Budi (LP) can withdraw principal plus fee share from `/app/pool`.
-
-### End-to-End Balance & State Summary
-
-| Step                   | Active Role      | Action                                | Balance / State Change                              | Enforced By                          |
-| ---------------------- | ---------------- | ------------------------------------- | --------------------------------------------------- | ------------------------------------ |
-| **1. Liquidity**       | Investor LP      | Deposit capital into pool             | Pool: `+$1,000` (`$800` active, `$200` reserve)     | `LoanPool.sol`                       |
-| **2. Counter Sales**   | Kasir            | 30d QR sales (12 unique buyers)       | Verified sales: `$1,000` (`$0` merchant gas)        | `SalesLedger.sol`                    |
-| **3. Working Capital** | Merchant Owner   | Draw 10% revenue-backed loan          | Merchant: `+$100` (owes `$105`, `0%` late fee)      | `AIGuarantor.sol` + `LoanPool.sol`   |
-| **4. AI Restock**      | Owner + Supplier | Agent pays `$8` (`HTTP 402 -> 200`)   | Merchant: `-$8`, Supplier: `+$8`, Daily left: `$17` | `AgentSessionVault.sol` + `ERC-8004` |
-| **5. Attack Test**     | Attacker / Owner | `$50` injection attempt + Kill Switch | Funds moved: `$0.00`, Session: `Revoked`            | `AgentSessionVault.sol`              |
-| **6. Auto-Repay**      | Kasir -> LP      | New `$20` QR sale                     | Merchant: `+$18`, Pool: `+$2` (remaining: `$103`)   | `SalesLedger.sol` -> `LoanPool.sol`  |
+| Stage                  | Active Role                       | Action                                | Balance / State Change                                       | Enforced By                          |
+| ---------------------- | --------------------------------- | ------------------------------------- | ------------------------------------------------------------ | ------------------------------------ |
+| **1. Liquidity**       | Investor LP (`/app/pool`)         | Deposits capital into pool            | Pool: `+$1,000` (`$800` lendable, `$200` reserve)            | `LoanPool.sol`                       |
+| **2. Sales History**   | Kasir (`/kasir`)                  | Logs 30d gasless QR sales (12 buyers) | Verified 30d revenue: `$1,000` (`$0` gas paid)               | `SalesLedger.sol`                    |
+| **3. Working Capital** | Owner (`/app/dashboard`)          | Draws 10% revenue-backed loan         | Warung: `+$100` (`$105` total due, `0%` late fee)            | `AIGuarantor.sol` + `LoanPool.sol`   |
+| **4. x402 Restock**    | Owner + Supplier (`/app/restock`) | AI settles `$8` order (`402 -> 200`)  | Warung: `-$8`, Supplier: `+$8` (`$17` daily cap left)        | `AgentSessionVault.sol` + `ERC-8004` |
+| **5. Attack & Kill**   | Attacker / Owner                  | Tests `$50` drain + hits Kill Switch  | Funds moved: `$0.00` (`ExceedsPerTxCap`), Session: `Revoked` | `AgentSessionVault.sol`              |
+| **6. Auto-Repay**      | Kasir -> LP                       | New `$20` QR sale settles             | Warung: `+$18`, Pool: `+$2` (remaining debt: `$103`)         | `SalesLedger.sol` -> `LoanPool.sol`  |
 
 ### QDay Aevum Testnet addresses (Chain ID `44005`)
 
