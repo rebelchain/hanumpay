@@ -123,7 +123,7 @@ flowchart TD
     LPUI -->|"deposit() / withdraw()"| Pool
 ```
 
-### Worked example (End-to-End Flow)
+### Worked example
 
 How all four roles interact in one closed loop for a micro-merchant (`Warung Sari`) on QDay Aevum Testnet (Chain `44005`):
 
