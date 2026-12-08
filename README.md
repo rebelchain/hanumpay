@@ -12,7 +12,7 @@
 
 ## Contents
 
-[Judge quickstart](#judge-quickstart-60-second-test) · [Why HanumPay Exist](#why-hanumpay-exist) · [How it works](#how-it-works) · [Verify it yourself](#verify-it-yourself) · [Check by criterion](#check-by-criterion) · [Architecture](#architecture) · [Worked Example](#worked-example) · [Prior art](#prior-art) · [What is real today](#what-is-real-today) · [Local setup](#local-setup) · [Disclosures](#disclosures)
+[Judge quickstart](#judge-quickstart-60-second-test) · [Why HanumPay Exist](#why-hanumpay-exist) · [How it works](#how-it-works) · [Worked Example](#worked-example) · [Verify it yourself](#verify-it-yourself) · [Check by criterion](#check-by-criterion) · [Architecture](#architecture) · [Prior art](#prior-art) · [What is real today](#what-is-real-today) · [Local setup](#local-setup) · [Disclosures](#disclosures)
 
 ## Judge quickstart (60-second test)
 
