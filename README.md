@@ -43,7 +43,7 @@ HanumPay closes the full working-capital and wholesale-restock loop for micro-me
 2. **Contract-bounded working capital (`AIGuarantor.sol` + `LoanPool.sol`):** After 30 days and at least 5 unique buyers, the AI Guarantor proposes working capital up to `10%` of 30-day revenue (`$500 tUSD8` cap, `5%` flat fee, `0%` late penalties, `10%` automatic repayment per future sale).
 3. **Scoped HTTP `x402` autonomous restock (`AgentSessionVault.sol` + `/api/x402/*`):** Instead of giving an AI purchasing assistant a raw private key, the merchant mints a scoped session key with `maxPerTx`, `dailyLimit`, `expiresAt`, and an ERC-8004 verified supplier (bridging QDay's official ERC-8004 Identity Registry at `0xF45E7f39Caba1d2055f613970575a7e7069636Be` and HanumPay's `ERC8004Registry.sol`). When stock runs low, the Restock Agent calls `POST /api/x402/supplier/order`, receives `HTTP 402 Payment Required`, settles `tUSD8` through `AgentSessionVault.sol`, and confirms the order (`HTTP 200 OK`) while deterministically reverting any prompt-injected cap breach, spoofed supplier, expired session, replay, or post-revoke call.
 
-### Worked example
+## Worked example
 
 How all four roles interact in one closed loop for a micro-merchant (`Warung Sari`) on QDay Aevum Testnet (Chain `44005`):
 
