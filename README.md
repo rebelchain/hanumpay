@@ -43,6 +43,38 @@ HanumPay closes the full working-capital and wholesale-restock loop for micro-me
 2. **Contract-bounded working capital (`AIGuarantor.sol` + `LoanPool.sol`):** After 30 days and at least 5 unique buyers, the AI Guarantor proposes working capital up to `10%` of 30-day revenue (`$500 tUSD8` cap, `5%` flat fee, `0%` late penalties, `10%` automatic repayment per future sale).
 3. **Scoped HTTP `x402` autonomous restock (`AgentSessionVault.sol` + `/api/x402/*`):** Instead of giving an AI purchasing assistant a raw private key, the merchant mints a scoped session key with `maxPerTx`, `dailyLimit`, `expiresAt`, and an ERC-8004 verified supplier (bridging QDay's official ERC-8004 Identity Registry at `0xF45E7f39Caba1d2055f613970575a7e7069636Be` and HanumPay's `ERC8004Registry.sol`). When stock runs low, the Restock Agent calls `POST /api/x402/supplier/order`, receives `HTTP 402 Payment Required`, settles `tUSD8` through `AgentSessionVault.sol`, and confirms the order (`HTTP 200 OK`) while deterministically reverting any prompt-injected cap breach, spoofed supplier, expired session, replay, or post-revoke call.
 
+### Worked example
+
+How all four roles interact in one closed loop for a micro-merchant (`Warung Sari`) on QDay Aevum Testnet (Chain `44005`):
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant LP as Investor (LP)
+    participant Kasir as Kasir (/kasir)
+    participant Owner as Warung Owner
+    participant AI as AI Restock Agent
+    participant Sup as Verified Supplier
+
+    LP->>Owner: Deposit $1,000 tUSD8 to LoanPool (80% utilization cap)
+    Kasir->>Owner: 30d gasless QR sales = $1,000 (12 unique buyers, $0 gas)
+    Owner->>Owner: Unlock $100 loan (10% rev cap, 5% flat fee, 0% penalty)
+    Owner->>AI: Mint session ($10/tx, $25/day, 24h TTL, ERC-8004 only)
+    AI->>Sup: Order $8 -> HTTP 402 -> Vault pays -> HTTP 200 OK
+    AI--xSup: Prompt-injection $50 -> Reverted ($0 moved) + Kill Switch
+    Kasir->>LP: Next $20 sale -> $18 to warung, $2 (10%) auto-repay
+
+```
+
+| Stage                  | Active Role                       | Action                                | Balance / State Change                                       | Enforced By                          |
+| ---------------------- | --------------------------------- | ------------------------------------- | ------------------------------------------------------------ | ------------------------------------ |
+| **1. Liquidity**       | Investor LP (`/app/pool`)         | Deposits capital into pool            | Pool: `+$1,000` (`$800` lendable, `$200` reserve)            | `LoanPool.sol`                       |
+| **2. Sales History**   | Kasir (`/kasir`)                  | Logs 30d gasless QR sales (12 buyers) | Verified 30d revenue: `$1,000` (`$0` gas paid)               | `SalesLedger.sol`                    |
+| **3. Working Capital** | Owner (`/app/dashboard`)          | Draws 10% revenue-backed loan         | Warung: `+$100` (`$105` total due, `0%` late fee)            | `AIGuarantor.sol` + `LoanPool.sol`   |
+| **4. x402 Restock**    | Owner + Supplier (`/app/restock`) | AI settles `$8` order (`402 -> 200`)  | Warung: `-$8`, Supplier: `+$8` (`$17` daily cap left)        | `AgentSessionVault.sol` + `ERC-8004` |
+| **5. Attack & Kill**   | Attacker / Owner                  | Tests `$50` drain + hits Kill Switch  | Funds moved: `$0.00` (`ExceedsPerTxCap`), Session: `Revoked` | `AgentSessionVault.sol`              |
+| **6. Auto-Repay**      | Kasir -> LP                       | New `$20` QR sale settles             | Warung: `+$18`, Pool: `+$2` (remaining debt: `$103`)         | `SalesLedger.sol` -> `LoanPool.sol`  |
+
 ## Verify it yourself
 
 ### 1. Run the Foundry unit, fuzz (2,000 runs), and negative-control suite
@@ -122,38 +154,6 @@ flowchart TD
     Guarantor -->|"proposeLoan()"| Pool
     LPUI -->|"deposit() / withdraw()"| Pool
 ```
-
-### Worked example
-
-How all four roles interact in one closed loop for a micro-merchant (`Warung Sari`) on QDay Aevum Testnet (Chain `44005`):
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant LP as Investor (LP)
-    participant Kasir as Kasir (/kasir)
-    participant Owner as Warung Owner
-    participant AI as AI Restock Agent
-    participant Sup as Verified Supplier
-
-    LP->>Owner: Deposit $1,000 tUSD8 to LoanPool (80% utilization cap)
-    Kasir->>Owner: 30d gasless QR sales = $1,000 (12 unique buyers, $0 gas)
-    Owner->>Owner: Unlock $100 loan (10% rev cap, 5% flat fee, 0% penalty)
-    Owner->>AI: Mint session ($10/tx, $25/day, 24h TTL, ERC-8004 only)
-    AI->>Sup: Order $8 -> HTTP 402 -> Vault pays -> HTTP 200 OK
-    AI--xSup: Prompt-injection $50 -> Reverted ($0 moved) + Kill Switch
-    Kasir->>LP: Next $20 sale -> $18 to warung, $2 (10%) auto-repay
-
-```
-
-| Stage                  | Active Role                       | Action                                | Balance / State Change                                       | Enforced By                          |
-| ---------------------- | --------------------------------- | ------------------------------------- | ------------------------------------------------------------ | ------------------------------------ |
-| **1. Liquidity**       | Investor LP (`/app/pool`)         | Deposits capital into pool            | Pool: `+$1,000` (`$800` lendable, `$200` reserve)            | `LoanPool.sol`                       |
-| **2. Sales History**   | Kasir (`/kasir`)                  | Logs 30d gasless QR sales (12 buyers) | Verified 30d revenue: `$1,000` (`$0` gas paid)               | `SalesLedger.sol`                    |
-| **3. Working Capital** | Owner (`/app/dashboard`)          | Draws 10% revenue-backed loan         | Warung: `+$100` (`$105` total due, `0%` late fee)            | `AIGuarantor.sol` + `LoanPool.sol`   |
-| **4. x402 Restock**    | Owner + Supplier (`/app/restock`) | AI settles `$8` order (`402 -> 200`)  | Warung: `-$8`, Supplier: `+$8` (`$17` daily cap left)        | `AgentSessionVault.sol` + `ERC-8004` |
-| **5. Attack & Kill**   | Attacker / Owner                  | Tests `$50` drain + hits Kill Switch  | Funds moved: `$0.00` (`ExceedsPerTxCap`), Session: `Revoked` | `AgentSessionVault.sol`              |
-| **6. Auto-Repay**      | Kasir -> LP                       | New `$20` QR sale settles             | Warung: `+$18`, Pool: `+$2` (remaining debt: `$103`)         | `SalesLedger.sol` -> `LoanPool.sol`  |
 
 ### QDay Aevum Testnet addresses (Chain ID `44005`)
 
