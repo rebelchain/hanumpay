@@ -30,6 +30,14 @@ AI model usage: **Yes** (Gemini underwriting/restock proposal drafting behind de
 4. `bash scripts/verify.sh` -> **ALL CHECKS PASSED (9/9)** against live `https://rpc-test.qday.info` (including live `AgentSessionVault.sol` bytecode at `0x3b27BBA1cd4C46e2fAA6ab521878941d4424489F`, Block `5083823`) and `http://127.0.0.1:3000`.
 5. Browser E2E QA on `http://127.0.0.1:3000/app/restock` -> **5/5 steps passed, 0 console errors** on `1440x900` and `390x844`.
 
+## Live Chain 44005 end-to-end session receipts (2026-12-08)
+
+- `AgentSessionVault.createSession` (`$1.00/tx` cap): `0x2d1279a911bd3ddfa3009a2cd77d1223ce45b353f87277bc47f1171b523733f1` (Block `5196796`, `status: 0x1`)
+- `AgentSessionVault.executeX402Payment` (`$0.50 tUSD8` restock): `0x178d9b6b2418115d091bcb2db1474503bd9103ad8b1f37342cd96ecac9cfd5ab` (Block `5197148`, `status: 0x1`)
+- `eth_call` simulation (`$50.00 tUSD8` over-cap attack): `REVERT: ExceedsPerTxCap` (`0` gas, `0.00 tUSD8` moved, no broadcast tx)
+- `AgentSessionVault.revokeSession` (Kill Switch): `0x33a60586d8f354bdd83271c1a625873f149479a435dee07ab164bee5d51b5d77` (Block `5198498`, `status: 0x1`)
+- `LoanPool.deposit` (`1.00 tUSD8` Community LP): `0xfdc8a08387f936eea369cdab0e0e79c3b603e9243051a7775c8c54e2724773ea` (Block `5198644`, `status: 0x1`)
+
 ## Known open items & what was not tested
 
 - **External security audit:** Not audited (hackathon MVP).

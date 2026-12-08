@@ -40,7 +40,12 @@ This document records the exact, reproducible evidence backing HanumPay's securi
 | Live gasless QR sale receipt | `0x98731de9e728d4cd43b9eb7eed153d8a90ce526b1fc961f5fae80688784c55c6` | QDay Aevum (`44005`, `status: 0x1`) |
 | Live community LP deposit | `0x1fc8460f1eeeede30c03db8793b7119b92039fe1ad2e8644bfbc324ef5413f4e` | QDay Aevum (`44005`, `status: 0x1`) |
 | `AgentSessionVault.sol` | `0x3b27BBA1cd4C46e2fAA6ab521878941d4424489F` | QDay Aevum (`44005`, Block `5083823`) |
-| `AgentSessionVault.sol` deployment receipt | `0x485fe939a0fb4b4daf27110ea5209a90335afed1f6b2dcc3d4ed10d55baa7645` | QDay Aevum (`44005`, `1,094,255` gas, `status: 0x1`) |
+| `AgentSessionVault.sol` deployment receipt | [`0x485fe939a0fb4b4daf27110ea5209a90335afed1f6b2dcc3d4ed10d55baa7645`](https://explorer-test.qday.info/tx/0x485fe939a0fb4b4daf27110ea5209a90335afed1f6b2dcc3d4ed10d55baa7645) | QDay Aevum (`44005`, `1,094,255` gas, `status: 0x1`) |
+| Live `createSession` (`$1.00/tx` cap) | [`0x2d1279a911bd3ddfa3009a2cd77d1223ce45b353f87277bc47f1171b523733f1`](https://explorer-test.qday.info/tx/0x2d1279a911bd3ddfa3009a2cd77d1223ce45b353f87277bc47f1171b523733f1) | QDay Aevum (`44005`, Block `5196796`, `status: 0x1`, `2026-12-08T12:35:59Z`) |
+| Live `executeX402Payment` (`$0.50 tUSD8` restock) | [`0x178d9b6b2418115d091bcb2db1474503bd9103ad8b1f37342cd96ecac9cfd5ab`](https://explorer-test.qday.info/tx/0x178d9b6b2418115d091bcb2db1474503bd9103ad8b1f37342cd96ecac9cfd5ab) | QDay Aevum (`44005`, Block `5197148`, `status: 0x1`, `2026-12-08T12:41:57Z`) |
+| Live `eth_call` over-cap probe (`$50.00 tUSD8`) | `REVERT: ExceedsPerTxCap` (`eth_call` simulation only, no broadcast tx) | QDay Aevum (`44005`, `0` gas, `0.00 tUSD8` moved) |
+| Live `revokeSession` (Kill Switch) | [`0x33a60586d8f354bdd83271c1a625873f149479a435dee07ab164bee5d51b5d77`](https://explorer-test.qday.info/tx/0x33a60586d8f354bdd83271c1a625873f149479a435dee07ab164bee5d51b5d77) | QDay Aevum (`44005`, Block `5198498`, `status: 0x1`, `2026-12-08T13:04:46Z`) |
+| Live `LoanPool.deposit` (`1.00 tUSD8` Community LP) | [`0xfdc8a08387f936eea369cdab0e0e79c3b603e9243051a7775c8c54e2724773ea`](https://explorer-test.qday.info/tx/0xfdc8a08387f936eea369cdab0e0e79c3b603e9243051a7775c8c54e2724773ea) | QDay Aevum (`44005`, Block `5198644`, `status: 0x1`, `2026-12-08T13:07:14Z`) |
 
 ## One-command live verifier
 
