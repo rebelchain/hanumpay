@@ -1,7 +1,7 @@
 # HanumPay
 
-![Foundry Tests](https://img.shields.io/badge/Foundry-17%2F17%20passed%20(2000%20fuzz%20runs)-059669)
-![QDay Aevum](https://img.shields.io/badge/QDay%20Aevum-Chain%2044005%20(tUSD8)-0f172a)
+![Foundry Tests](<https://img.shields.io/badge/Foundry-17%2F17%20passed%20(2000%20fuzz%20runs)-059669>)
+![QDay Aevum](<https://img.shields.io/badge/QDay%20Aevum-Chain%2044005%20(tUSD8)-0f172a>)
 ![HTTP x402](https://img.shields.io/badge/Protocol-HTTP%20x402%20%2B%20ERC--8004-0284c7)
 
 **Revenue-backed `tUSD8` working capital and a contract-bounded HTTP `x402` autonomous restock agent for micro-merchants on QDay Aevum Testnet.** HanumPay turns daily QR sales into verifiable on-chain cashflow with zero merchant gas fees, unlocks working capital capped in Solidity (`<= 10%` of 30-day revenue, `$500` max, `5%` flat fee), and lets an AI Restock Agent pay ERC-8004 verified wholesale suppliers via HTTP `402 Payment Required` inside a strict `AgentSessionVault` with per-tx caps, daily budgets, expiry, and an instant merchant kill switch.
@@ -25,7 +25,7 @@ Choose the fastest path to verify HanumPay:
 
 ## Contents
 
-[Judge quickstart](#judge-quickstart-60-second-test) · [Why](#why) · [How it works](#how-it-works) · [Verify it yourself](#verify-it-yourself) · [Check by criterion](#check-by-criterion) · [Architecture](#architecture) · [Prior art](#prior-art) · [What is real today](#what-is-real-today) · [Local setup](#local-setup) · [Disclosures](#disclosures)
+[Judge quickstart](#judge-quickstart-60-second-test) · [Why](#why) · [How it works](#how-it-works) · [Verify it yourself](#verify-it-yourself) · [Check by criterion](#check-by-criterion) · [Architecture](#architecture) · [Worked Example](#worked-example) · [Prior art](#prior-art) · [What is real today](#what-is-real-today) · [Local setup](#local-setup) · [Disclosures](#disclosures)
 
 ---
 
@@ -33,7 +33,7 @@ Choose the fastest path to verify HanumPay:
 
 Indonesia's micro, small, and medium enterprise (MSME) financing gap spans **$165 billion to $235 billion**, with roughly **47%** of credit demand unmet and **65% to 67%** of merchants operating informally without fixed bank collateral (World Bank/IFC, IMF/ADB/EY, and Bank Indonesia datasets; see [docs/problem-evidence.md](docs/problem-evidence.md)). When small shops run out of daily inventory, they face a second problem when automating wholesale restocking with AI assistants: OWASP identifies indirect prompt injection and Denial of Wallet (DoW) as top agentic payment threats, while Visa and Stripe emphasize that autonomous agents must never hold raw wallet keys without hard spend caps and instant revocation.
 
-*Transparency note:* Primary interviews with 5 micro-merchants were not conducted during the build window; problem sizing relies on the secondary institutional evidence cited above and in [docs/problem-evidence.md](docs/problem-evidence.md).
+_Transparency note:_ Primary interviews with 5 micro-merchants were not conducted during the build window; problem sizing relies on the secondary institutional evidence cited above and in [docs/problem-evidence.md](docs/problem-evidence.md).
 
 ## How it works
 
@@ -69,15 +69,15 @@ node scripts/check-hygiene.mjs
 
 ## Check by criterion
 
-| Judging criterion | Concrete evidence in this repository |
-|---|---|
-| 1. User experience & presentation | Zero-wallet `/app/restock` x402 Restock & Attack Console, `/kasir` mobile POS, `/stage` 2-phone simulator, and [DESIGN.md](DESIGN.md) |
-| 2. Demo clear & well-structured | 60-second zero-wallet demo path on `/app/restock`, live Chain `44005` tx hashes in [PROOF.md](PROOF.md), and one-command [scripts/verify.sh](scripts/verify.sh) |
-| 3. Comprehensive documentation | Multi-file Auditor Suite: `README.md`, [PROOF.md](PROOF.md), [LIMITS.md](LIMITS.md), [THREAT_MODEL.md](THREAT_MODEL.md), [AI_USAGE.md](AI_USAGE.md), [docs/problem-evidence.md](docs/problem-evidence.md), [docs/QA.md](docs/QA.md) |
-| 4. Innovation & originality | Closed-loop MSME working capital + autonomous HTTP `402 -> AgentSessionVault -> 200` wholesale restocking |
-| 5. Technical quality & platform integration | `AgentSessionVault.sol` (scoped session keys, expiry, spend caps) + Official Aevum ERC-8004 bridge (`0xF45E...36Be`) + `shanghai` EVM + [GitHub Actions CI](.github/workflows/verify.yml) |
-| 6. Real-world utility & market potential | Evidence-backed Indonesian MSME working-capital gap (`$165B-$235B`) and distributor-anchored mainnet roadmap |
-| 7. Safety, trust & controls | 5 deterministic Solidity guardrails, instant `revokeSession()` Kill Switch, 2,000 fuzz runs + `VulnerableSessionVault` negative control in [PROOF.md](PROOF.md) |
+| Judging criterion                           | Concrete evidence in this repository                                                                                                                                                                                                |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. User experience & presentation           | Zero-wallet `/app/restock` x402 Restock & Attack Console, `/kasir` mobile POS, `/stage` 2-phone simulator, and [DESIGN.md](DESIGN.md)                                                                                               |
+| 2. Demo clear & well-structured             | 60-second zero-wallet demo path on `/app/restock`, live Chain `44005` tx hashes in [PROOF.md](PROOF.md), and one-command [scripts/verify.sh](scripts/verify.sh)                                                                     |
+| 3. Comprehensive documentation              | Multi-file Auditor Suite: `README.md`, [PROOF.md](PROOF.md), [LIMITS.md](LIMITS.md), [THREAT_MODEL.md](THREAT_MODEL.md), [AI_USAGE.md](AI_USAGE.md), [docs/problem-evidence.md](docs/problem-evidence.md), [docs/QA.md](docs/QA.md) |
+| 4. Innovation & originality                 | Closed-loop MSME working capital + autonomous HTTP `402 -> AgentSessionVault -> 200` wholesale restocking                                                                                                                           |
+| 5. Technical quality & platform integration | `AgentSessionVault.sol` (scoped session keys, expiry, spend caps) + Official Aevum ERC-8004 bridge (`0xF45E...36Be`) + `shanghai` EVM + [GitHub Actions CI](.github/workflows/verify.yml)                                           |
+| 6. Real-world utility & market potential    | Evidence-backed Indonesian MSME working-capital gap (`$165B-$235B`) and distributor-anchored mainnet roadmap                                                                                                                        |
+| 7. Safety, trust & controls                 | 5 deterministic Solidity guardrails, instant `revokeSession()` Kill Switch, 2,000 fuzz runs + `VulnerableSessionVault` negative control in [PROOF.md](PROOF.md)                                                                     |
 
 ## Architecture
 
@@ -123,26 +123,73 @@ flowchart TD
     LPUI -->|"deposit() / withdraw()"| Pool
 ```
 
+## Worked Example
+
+To see how all four roles (**Investor LP**, **Kasir**, **Merchant Owner**, and **Supplier**) work together in a single closed loop, follow **Warung Sari**—a micro-merchant operating on QDay Aevum Testnet (`Chain 44005`):
+
+**Investor LP funds the pool (`/app/pool`):**
+
+Budi (LP) deposits **`$1,000 tUSD8`** into `LoanPool.sol`. The contract enforces an **80% max utilization cap** (`$800 tUSD8` lendable) while keeping **20% (`$200 tUSD8`)** as an idle liquidity reserve for safe withdrawals.
+
+**Kasir records gasless daily QR sales (`/kasir`):**
+
+Over **30 days**, Warung Sari's cashier processes **`$1,000 tUSD8`** in counter sales across **12 unique buyers**. Customer identifiers are hashed locally (`keccak256`) and settled through the EIP-712 relayer (`POST /api/relay/*`) into `SalesLedger.sol` with **`$0 tQDAY` gas** paid by the merchant.
+
+**Merchant unlocks revenue-backed working capital (`/app/dashboard`):**
+
+Because Warung Sari meets the on-chain underwriting criteria (`>= 30 days` history and `>= 5` unique buyers), AI drafts a plain-language summary and `AIGuarantor.sol` proposes a loan to `LoanPool.sol`. Capped at `10%` of 30-day revenue (max `$500`), Warung Sari receives **`$100 tUSD8`** with zero collateral, a **`5%` flat fee** (`$105 tUSD8` total repayment), and **`0%` late penalties**.
+
+**Merchant mints a scoped session for the AI Restock Agent (`/app/restock`):**
+
+Instead of exposing her main wallet key, Ibu Sari creates a bounded session in `AgentSessionVault.sol`: **`$10` per-tx cap**, **`$25` daily limit**, **24-hour expiry**, and an approved ERC-8004 supplier (`Toko Berkah Malang`, verified via Official Aevum ERC-8004 `0xF45E...36Be`).
+
+**Autonomous HTTP `x402` wholesale restock (`/app/restock` -> `/app/supplier`):**
+
+When coffee stock runs low, the Restock Agent requests **`$8 tUSD8`** of inventory from `POST /api/x402/supplier/order`:
+
+- The supplier endpoint responds with **`HTTP 402 Payment Required`** and an invoice.
+- The agent calls `executeX402Payment()` on `AgentSessionVault.sol`, which verifies the `$8 <= $10` cap, daily budget, active expiry, invoice replay guard, and ERC-8004 Confirmation of Payee.
+- **`$8 tUSD8`** settles on-chain to `Toko Berkah Malang`. The agent submits the `X-PAYMENT` proof, receives **`HTTP 200 OK`**, and the paid order appears in `/app/supplier`.
+
+**Prompt-injection defense & Kill Switch:**
+
+If a prompt-injection attack tricks the AI into requesting **`$50 tUSD8`** (or paying an unverified address), `AgentSessionVault.sol` deterministically reverts (`ExceedsPerTxCap`) with **`$0.00 tUSD8` moved**. If Ibu Sari suspects any anomaly, clicking **Kill Switch** (`revokeSession()`) permanently locks the session on-chain.
+
+**Automatic repayment back to the pool (`/kasir` -> `/app/pool`):**
+
+The next day, a customer pays **`$20 tUSD8`** at `/kasir`. `SalesLedger.sol` automatically routes **10% (`$2 tUSD8`)** to `LoanPool.sol` (reducing the balance to `$103`) and **`$18 tUSD8`** to Warung Sari. Once `$105` is repaid, Budi (LP) can withdraw principal plus fee share from `/app/pool`.
+
+### End-to-End Balance & State Summary
+
+| Step                   | Active Role      | Action                                | Balance / State Change                              | Enforced By                          |
+| ---------------------- | ---------------- | ------------------------------------- | --------------------------------------------------- | ------------------------------------ |
+| **1. Liquidity**       | Investor LP      | Deposit capital into pool             | Pool: `+$1,000` (`$800` active, `$200` reserve)     | `LoanPool.sol`                       |
+| **2. Counter Sales**   | Kasir            | 30d QR sales (12 unique buyers)       | Verified sales: `$1,000` (`$0` merchant gas)        | `SalesLedger.sol`                    |
+| **3. Working Capital** | Merchant Owner   | Draw 10% revenue-backed loan          | Merchant: `+$100` (owes `$105`, `0%` late fee)      | `AIGuarantor.sol` + `LoanPool.sol`   |
+| **4. AI Restock**      | Owner + Supplier | Agent pays `$8` (`HTTP 402 -> 200`)   | Merchant: `-$8`, Supplier: `+$8`, Daily left: `$17` | `AgentSessionVault.sol` + `ERC-8004` |
+| **5. Attack Test**     | Attacker / Owner | `$50` injection attempt + Kill Switch | Funds moved: `$0.00`, Session: `Revoked`            | `AgentSessionVault.sol`              |
+| **6. Auto-Repay**      | Kasir -> LP      | New `$20` QR sale                     | Merchant: `+$18`, Pool: `+$2` (remaining: `$103`)   | `SalesLedger.sol` -> `LoanPool.sol`  |
+
 ### QDay Aevum Testnet addresses (Chain ID `44005`)
 
-| Contract | Address | Status |
-|---|---|---|
-| Official `tUSD8` (6 decimals) | `0x456569838f1d43009A91ebA4263147Afd7233483` | Live on Chain `44005` |
-| Official Aevum ERC-8004 Registry | `0xF45E7f39Caba1d2055f613970575a7e7069636Be` | Live on Chain `44005` |
-| `ERC8004Registry.sol` | `0x5533628fE8bFa8A6227C69cca8F7E96e578709c9` | Deployed (Block `3310882`) |
-| `SalesLedger.sol` | `0xbFCe0404F4abbe73Bf4eDB2e0E7F7a0e69d33BE5` | Deployed (Block `3310882`) |
-| `LoanPool.sol` | `0x5FcF8175bc41B584322Af65979013AbB6FecA6DB` | Deployed (Block `3310882`) |
-| `AIGuarantor.sol` | `0x35E37e86b7676FEA5fb4704b5ce6C015492c1d64` | Deployed (Block `3310882`) |
-| `AgentSessionVault.sol` | `0x3b27BBA1cd4C46e2fAA6ab521878941d4424489F` | Deployed (Block `5083823`, tx `0x485fe9...7645`) |
+| Contract                         | Address                                      | Status                                           |
+| -------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| Official `tUSD8` (6 decimals)    | `0x456569838f1d43009A91ebA4263147Afd7233483` | Live on Chain `44005`                            |
+| Official Aevum ERC-8004 Registry | `0xF45E7f39Caba1d2055f613970575a7e7069636Be` | Live on Chain `44005`                            |
+| `ERC8004Registry.sol`            | `0x5533628fE8bFa8A6227C69cca8F7E96e578709c9` | Deployed (Block `3310882`)                       |
+| `SalesLedger.sol`                | `0xbFCe0404F4abbe73Bf4eDB2e0E7F7a0e69d33BE5` | Deployed (Block `3310882`)                       |
+| `LoanPool.sol`                   | `0x5FcF8175bc41B584322Af65979013AbB6FecA6DB` | Deployed (Block `3310882`)                       |
+| `AIGuarantor.sol`                | `0x35E37e86b7676FEA5fb4704b5ce6C015492c1d64` | Deployed (Block `3310882`)                       |
+| `AgentSessionVault.sol`          | `0x3b27BBA1cd4C46e2fAA6ab521878941d4424489F` | Deployed (Block `5083823`, tx `0x485fe9...7645`) |
 
 ## Prior art
 
-| Project / Category | How HanumPay differs |
-|---|---|
-| **PayRail (`aevum-payrail`)** | Focuses on merchant invoicing with spending caps; HanumPay combines revenue-backed working capital with an autonomous HTTP `x402` wholesale restock loop. |
-| **ImmuneVault (`antitout-aevum`)** | General-purpose agent vault with spending caps; HanumPay ties scoped session keys directly to MSME working capital and ERC-8004 supplier Confirmation of Payee. |
-| **Aevum Stream (`aevum-stream`)** | Per-second payroll streaming with ERC-8004; HanumPay targets daily warung QR sales, working capital, and x402 supplier restocking. |
-| **Overcollateralized DeFi (Aave, Compound)** | Requires locking `150%+` crypto collateral; HanumPay underwrites verifiable 30-day counter sales with zero physical or crypto collateral. |
+| Project / Category                           | How HanumPay differs                                                                                                                                            |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PayRail (`aevum-payrail`)**                | Focuses on merchant invoicing with spending caps; HanumPay combines revenue-backed working capital with an autonomous HTTP `x402` wholesale restock loop.       |
+| **ImmuneVault (`antitout-aevum`)**           | General-purpose agent vault with spending caps; HanumPay ties scoped session keys directly to MSME working capital and ERC-8004 supplier Confirmation of Payee. |
+| **Aevum Stream (`aevum-stream`)**            | Per-second payroll streaming with ERC-8004; HanumPay targets daily warung QR sales, working capital, and x402 supplier restocking.                              |
+| **Overcollateralized DeFi (Aave, Compound)** | Requires locking `150%+` crypto collateral; HanumPay underwrites verifiable 30-day counter sales with zero physical or crypto collateral.                       |
 
 ## What is real today
 
