@@ -5,7 +5,11 @@ import {
   QDAY_EXPLORER_URL,
   QDAY_RPC_URL,
 } from '@/lib/qday-constants';
-import { buildX402Challenge, WHOLESALE_CATALOG } from '@/lib/x402-protocol';
+import {
+  buildX402Challenge,
+  getSupplierCatalogEntry,
+  PAK_JOKO_SUPPLIER_ADDRESS,
+} from '@/lib/x402-protocol';
 
 interface XPaymentProof {
   mode: 'live' | 'demo';
@@ -34,34 +38,52 @@ function parsePaymentHeader(rawHeader: string): XPaymentProof | null {
 
 export async function POST(request: Request) {
   try {
+    // Only supplier, sku, and nonce are read; any client price or payee override is ignored.
     const body = (await request.json().catch(() => ({}))) as {
+      supplier?: string;
       sku?: string;
       nonce?: string;
-      overrideAmountRaw?: number;
-      overrideSupplier?: string;
     };
 
-    const item =
-      WHOLESALE_CATALOG.find((i) => i.sku === body.sku) || WHOLESALE_CATALOG[0];
+    const requestedSupplier =
+      typeof body.supplier === 'string' && body.supplier.trim().length > 0
+        ? body.supplier.trim()
+        : PAK_JOKO_SUPPLIER_ADDRESS;
 
-    const amountRaw =
-      typeof body.overrideAmountRaw === 'number' && body.overrideAmountRaw > 0
-        ? body.overrideAmountRaw
-        : item.priceRaw;
-    const supplierAddress = body.overrideSupplier || item.supplierAddress;
+    const supplierEntry = getSupplierCatalogEntry(requestedSupplier);
+    if (!supplierEntry) {
+      return NextResponse.json(
+        { error: 'Supplier has no catalog' },
+        { status: 404 }
+      );
+    }
+
+    const item = body.sku
+      ? supplierEntry.items.find((i) => i.sku === body.sku)
+      : undefined;
+    if (!item) {
+      return NextResponse.json(
+        { error: 'Unknown SKU for this supplier' },
+        { status: 400 }
+      );
+    }
+
+    const amountRaw = Number(item.priceRaw);
+    const supplierAddress = supplierEntry.address;
 
     const challenge = buildX402Challenge({
       sku: item.sku,
+      skuCode: item.skuCode,
       itemName: item.name,
       supplierAddress,
-      supplierName: item.supplierName,
-      amountRaw,
+      supplierName: supplierEntry.handle,
+      amountRaw: item.priceRaw,
       nonce: body.nonce,
     });
 
     const paymentHeader = request.headers.get('x-payment');
 
-    // Step 1 of HTTP x402: No payment proof -> return 402 Payment Required
+    // Step 1 of HTTP x402: No payment proof -> return 402 Payment Required at catalog price
     if (!paymentHeader) {
       return NextResponse.json(
         {
@@ -139,8 +161,9 @@ export async function POST(request: Request) {
             order: {
               orderId: `ORD-${proof.invoiceId.slice(2, 10).toUpperCase()}`,
               sku: item.sku,
+              skuCode: item.skuCode,
               itemName: item.name,
-              supplierName: item.supplierName,
+              supplierName: supplierEntry.handle,
               supplierAddress,
               amountRaw,
               asset: 'tUSD8',
@@ -177,14 +200,15 @@ export async function POST(request: Request) {
           order: {
             orderId: `DEMO-${proof.invoiceId.slice(2, 10).toUpperCase()}`,
             sku: item.sku,
+            skuCode: item.skuCode,
             itemName: item.name,
-            supplierName: item.supplierName,
+            supplierName: supplierEntry.handle,
             supplierAddress,
             amountRaw,
             asset: 'tUSD8',
             settledOnChain: false,
             txHash: proof.txHash || null,
-            note: 'Zero-wallet Demo Mode (seeded deterministic verification). Connect wallet or configure AgentSessionVault on Chain 44005 for live settlement.',
+            note: 'Zero-wallet Demo Mode (seeded deterministic verification).',
           },
         },
         { status: 200 }
@@ -204,7 +228,10 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: err instanceof Error ? err.message : 'Unexpected x402 supplier error',
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Unexpected x402 supplier error',
       },
       { status: 500 }
     );

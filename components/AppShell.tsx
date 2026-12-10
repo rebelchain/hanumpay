@@ -132,6 +132,8 @@ export default function AppShell({
   headlineLead,
   headlineAccent,
   subtitle,
+  hideDefaultHeader = false,
+  canvasClassName,
   children,
 }: {
   title: string;
@@ -139,6 +141,8 @@ export default function AppShell({
   headlineLead?: string;
   headlineAccent?: string;
   subtitle?: string;
+  hideDefaultHeader?: boolean;
+  canvasClassName?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -406,7 +410,8 @@ export default function AppShell({
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col bg-[#F7F8F9]">
+      <div className={`flex-1 min-w-0 flex flex-col ${canvasClassName ?? 'bg-[#F7F8F9]'}`}>
+        {!hideDefaultHeader && (
         <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-[#E2E7E4] px-4 sm:px-8 flex items-center">
           <div className="w-full max-w-[1160px] mx-auto flex items-center justify-between gap-8">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -468,6 +473,24 @@ export default function AppShell({
             </div>
           </div>
         </header>
+        )}
+
+        {hideDefaultHeader && (
+          <div className="lg:hidden sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-[#ECEEF0] px-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                className="p-2 -ml-2 rounded-lg text-[#5B636C] hover:text-[#15171A] min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <HanumPayBrand href="/" variant="light" size={26} />
+            </div>
+            <span className="text-xs font-semibold text-[#15171A] truncate">{title}</span>
+          </div>
+        )}
 
         {(wallet.error || actionError) && (
           <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2.5">
@@ -482,25 +505,27 @@ export default function AppShell({
 
         <main className="flex-1 px-4 sm:px-8 py-6 sm:py-10 pb-24 lg:pb-12">
           <div className="max-w-[1160px] mx-auto space-y-7">
-            <div className="space-y-2 max-w-2xl">
-              <h1 className="text-[28px] sm:text-[38px] leading-[1.08] font-bold tracking-[-0.03em] text-[#151619] text-balance">
-                {headlineLead ? (
-                  <>
-                    {headlineLead}{' '}
-                    {headlineAccent && (
-                      <span className="text-[#15803D]">{headlineAccent}</span>
-                    )}
-                  </>
-                ) : (
-                  title
+            {!hideDefaultHeader && (
+              <div className="space-y-2 max-w-2xl">
+                <h1 className="text-[28px] sm:text-[38px] leading-[1.08] font-bold tracking-[-0.03em] text-[#151619] text-balance">
+                  {headlineLead ? (
+                    <>
+                      {headlineLead}{' '}
+                      {headlineAccent && (
+                        <span className="text-[#15803D]">{headlineAccent}</span>
+                      )}
+                    </>
+                  ) : (
+                    title
+                  )}
+                </h1>
+                {subtitle && (
+                  <p className="text-sm sm:text-[15px] text-[#5C6260] leading-relaxed">
+                    {subtitle}
+                  </p>
                 )}
-              </h1>
-              {subtitle && (
-                <p className="text-sm sm:text-[15px] text-[#5C6260] leading-relaxed">
-                  {subtitle}
-                </p>
-              )}
-            </div>
+              </div>
+            )}
 
             {children}
           </div>

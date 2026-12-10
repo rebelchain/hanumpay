@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Award,
@@ -17,19 +17,19 @@ import {
   Smartphone,
   Truck,
   Users,
-} from 'lucide-react';
-import AppShell from '@/components/AppShell';
-import CreditScoreGauge from '@/components/CreditScoreGauge';
-import ShopOnboardingChecklist from '@/components/ShopOnboardingChecklist';
-import TechnicalDetailsToggle from '@/components/TechnicalDetailsToggle';
-import { useHanumPay } from '@/lib/hanumpay-store';
+} from "lucide-react";
+import AppShell from "@/components/AppShell";
+import CreditScoreGauge from "@/components/CreditScoreGauge";
+import ShopOnboardingChecklist from "@/components/ShopOnboardingChecklist";
+import TechnicalDetailsToggle from "@/components/TechnicalDetailsToggle";
+import { useHanumPay } from "@/lib/hanumpay-store";
 import {
   DEPLOYED_CONTRACTS,
   QDAY_EXPLORER_URL,
   qDayPublicClient,
   shortenAddress,
-} from '@/lib/qday';
-import { AGENT_SESSION_VAULT_ABI } from '@/lib/x402-protocol';
+} from "@/lib/qday";
+import { AGENT_SESSION_VAULT_ABI } from "@/lib/x402-protocol";
 
 export default function DashboardPage() {
   const {
@@ -60,28 +60,41 @@ export default function DashboardPage() {
   const [liveSessionCount, setLiveSessionCount] = useState<number>(0);
 
   useEffect(() => {
-    if (!wallet.connected || !wallet.address || !DEPLOYED_CONTRACTS.agentSessionVault) {
-      setLiveSessionCount(0);
+    if (
+      !wallet.connected ||
+      !wallet.address ||
+      !DEPLOYED_CONTRACTS.agentSessionVault
+    ) {
+      queueMicrotask(() => setLiveSessionCount(0));
       return;
     }
     qDayPublicClient
       .readContract({
         address: DEPLOYED_CONTRACTS.agentSessionVault,
         abi: AGENT_SESSION_VAULT_ABI,
-        functionName: 'getMerchantSessions',
+        functionName: "getMerchantSessions",
         args: [wallet.address],
       })
       .then((ids) => setLiveSessionCount(ids.length))
       .catch(() => setLiveSessionCount(0));
   }, [wallet.address, wallet.connected]);
 
-  const salesTodayUSD8 = sales.slice(0, 3).reduce((acc, s) => acc + s.amountUSD8, 0);
-  const activeTotalDue = activeLoan ? activeLoan.principalUSD8 + activeLoan.flatFeeUSD8 : 0;
+  const salesTodayUSD8 = sales
+    .slice(0, 3)
+    .reduce((acc, s) => acc + s.amountUSD8, 0);
+  const activeTotalDue = activeLoan
+    ? activeLoan.principalUSD8 + activeLoan.flatFeeUSD8
+    : 0;
   const activeProgress =
     activeLoan && activeTotalDue > 0
-      ? Math.min(100, Math.round((activeLoan.totalRepaidUSD8 / activeTotalDue) * 100))
+      ? Math.min(
+          100,
+          Math.round((activeLoan.totalRepaidUSD8 / activeTotalDue) * 100),
+        )
       : 0;
-  const balanceIdr = Math.round(shopAvailableTusd8 * 15800).toLocaleString('en-US');
+  const balanceIdr = Math.round(shopAvailableTusd8 * 15800).toLocaleString(
+    "en-US",
+  );
 
   async function handleTogglePause() {
     setTogglingPause(true);
@@ -123,10 +136,10 @@ export default function DashboardPage() {
               </span>
             </div>
             <p className="mt-0.5 font-mono text-xs text-[#7E8582]">
-              Contract {shortenAddress(DEPLOYED_CONTRACTS.agentSessionVault)} ·{' '}
+              Contract {shortenAddress(DEPLOYED_CONTRACTS.agentSessionVault)} ·{" "}
               {wallet.connected
-                ? `${liveSessionCount} on-chain session(s) for ${shortenAddress(wallet.address || '')}`
-                : 'Connect QDay wallet (44005) to mint or revoke scoped session keys'}
+                ? `${liveSessionCount} on-chain session(s) for ${shortenAddress(wallet.address || "")}`
+                : "Connect QDay wallet (44005) to mint or revoke scoped session keys"}
             </p>
           </div>
         </div>
@@ -136,7 +149,8 @@ export default function DashboardPage() {
             href="/app/restock"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#151619] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2A2C30]"
           >
-            Open Live x402 Console <ArrowRight className="h-3.5 w-3.5 text-[#9FE8C3]" />
+            Open Live x402 Console{" "}
+            <ArrowRight className="h-3.5 w-3.5 text-[#9FE8C3]" />
           </Link>
           <Link
             href="/app/staff"
@@ -184,7 +198,9 @@ export default function DashboardPage() {
         <div className="lg:col-span-6 rounded-2xl bg-[#151619] text-white p-6 flex flex-col justify-between space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-white/65">Available Shop Balance</p>
+              <p className="text-xs font-medium text-white/65">
+                Available Shop Balance
+              </p>
               <p className="text-3xl sm:text-4xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-white mt-1.5">
                 ${shopAvailableTusd8.toFixed(2)}
               </p>
@@ -196,10 +212,10 @@ export default function DashboardPage() {
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>
                 {wallet.connected && isERC8004Verified(activeShopName)
-                  ? 'Verified Shop'
+                  ? "Verified Shop"
                   : isRegisteredShop
-                    ? 'Registered Shop'
-                    : 'Not Registered'}
+                    ? "Registered Shop"
+                    : "Not Registered"}
               </span>
             </span>
           </div>
@@ -208,7 +224,9 @@ export default function DashboardPage() {
             <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
               <span className="font-medium text-white">{activeShopName}</span>
               <span className="text-white/65">
-                {activeShopAddress ? shortenAddress(activeShopAddress) : 'Account not connected'}
+                {activeShopAddress
+                  ? shortenAddress(activeShopAddress)
+                  : "Account not connected"}
               </span>
             </div>
 
@@ -216,15 +234,20 @@ export default function DashboardPage() {
               dark
               label="Account & Network Details"
               items={[
-                { label: 'Token Balance', value: `${shopAvailableTusd8.toFixed(2)} tUSD8` },
                 {
-                  label: 'Network Fee Balance',
-                  value: wallet.connected ? `${wallet.tqdayBalance} tQDAY` : '0.0000 tQDAY',
+                  label: "Token Balance",
+                  value: `${shopAvailableTusd8.toFixed(2)} tUSD8`,
+                },
+                {
+                  label: "Network Fee Balance",
+                  value: wallet.connected
+                    ? `${wallet.tqdayBalance} tQDAY`
+                    : "0.0000 tQDAY",
                 },
                 ...(activeShopAddress
                   ? [
                       {
-                        label: 'Wallet Address',
+                        label: "Wallet Address",
                         value: shortenAddress(activeShopAddress),
                         href: `${QDAY_EXPLORER_URL}/address/${activeShopAddress}`,
                       },
@@ -238,7 +261,9 @@ export default function DashboardPage() {
         <div className="lg:col-span-6 bg-white border border-[#E2E7E4] rounded-2xl p-6 flex flex-col justify-between space-y-5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[#151619]">Quick Actions</h2>
+              <h2 className="text-base font-semibold text-[#151619]">
+                Quick Actions
+              </h2>
               <p className="text-xs text-[#5C6260] mt-0.5">
                 Daily tools for taking payments and paying suppliers
               </p>
@@ -288,8 +313,8 @@ export default function DashboardPage() {
               disabled={!wallet.connected || togglingPause}
               className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-colors min-h-[88px] cursor-pointer disabled:opacity-50 ${
                 agentPaused
-                  ? 'bg-amber-50 border-amber-200 text-[#B45309]'
-                  : 'bg-[#F7F8F9] border-[#E2E7E4] hover:border-[#151619]/30 text-[#151619]'
+                  ? "bg-amber-50 border-amber-200 text-[#B45309]"
+                  : "bg-[#F7F8F9] border-[#E2E7E4] hover:border-[#151619]/30 text-[#151619]"
               }`}
             >
               {agentPaused ? (
@@ -298,7 +323,11 @@ export default function DashboardPage() {
                 <PauseCircle className="w-5 h-5 text-[#5C6260]" />
               )}
               <span className="text-xs font-semibold mt-2 whitespace-nowrap">
-                {togglingPause ? 'Saving...' : agentPaused ? 'Resume Offers' : 'Pause Offers'}
+                {togglingPause
+                  ? "Saving..."
+                  : agentPaused
+                    ? "Resume Offers"
+                    : "Pause Offers"}
               </span>
             </button>
           </div>
@@ -316,8 +345,8 @@ export default function DashboardPage() {
                 Automatic Credit Offers Are Paused
               </p>
               <p className="text-xs text-[#92400E] mt-0.5">
-                New working capital offers will not be sent to your shop while paused. QR sales
-                still work normally.
+                New working capital offers will not be sent to your shop while
+                paused. QR sales still work normally.
               </p>
             </div>
           </div>
@@ -327,7 +356,7 @@ export default function DashboardPage() {
             disabled={togglingPause}
             className="px-4 py-2.5 text-xs font-semibold text-white bg-[#B45309] hover:bg-amber-800 rounded-xl transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer disabled:opacity-60"
           >
-            {togglingPause ? 'Saving...' : 'Resume Credit Offers'}
+            {togglingPause ? "Saving..." : "Resume Credit Offers"}
           </button>
         </div>
       )}
@@ -341,14 +370,14 @@ export default function DashboardPage() {
               <span>Working Capital Offer Ready · #{proposedLoan.id}</span>
             </div>
             <p className="text-sm sm:text-base font-semibold text-[#151619]">
-              Borrow{' '}
+              Borrow{" "}
               <span className="font-mono tabular-nums">
                 ${proposedLoan.principalUSD8.toFixed(2)}
-              </span>{' '}
-              with a simple flat fee of{' '}
+              </span>{" "}
+              with a simple flat fee of{" "}
               <span className="font-mono tabular-nums">
                 ${proposedLoan.flatFeeUSD8.toFixed(2)}
-              </span>{' '}
+              </span>{" "}
               (repaid 10% per sale)
             </p>
           </div>
@@ -393,20 +422,25 @@ export default function DashboardPage() {
             {wallet.connected
               ? isRegisteredShop
                 ? `${shopStats.salesHistoryDays} days active`
-                : 'Shop name needed'
-              : 'Connect account to check'}
+                : "Shop name needed"
+              : "Connect account to check"}
           </p>
         </div>
 
         <div className="bg-white border border-[#E2E7E4] rounded-2xl p-5">
-          <p className="text-xs font-medium text-[#636966]">Remaining Credit Balance</p>
+          <p className="text-xs font-medium text-[#636966]">
+            Remaining Credit Balance
+          </p>
           {activeLoan ? (
             <>
               <p className="text-2xl font-semibold font-mono tabular-nums text-[#151619] mt-1.5">
                 ${(activeTotalDue - activeLoan.totalRepaidUSD8).toFixed(2)}
               </p>
               <div className="mt-2 h-1.5 w-full bg-[#F7F8F9] rounded-full overflow-hidden">
-                <div className="h-full bg-[#15803D]" style={{ width: `${activeProgress}%` }} />
+                <div
+                  className="h-full bg-[#15803D]"
+                  style={{ width: `${activeProgress}%` }}
+                />
               </div>
               <p className="text-xs text-[#636966] mt-1 font-mono tabular-nums">
                 {activeProgress}% paid off · 10% per sale
@@ -418,7 +452,7 @@ export default function DashboardPage() {
                 $0.00
               </p>
               <p className="text-xs text-[#5C6260] mt-1">
-                {proposedLoan ? '1 offer ready to review' : 'No active loan'}
+                {proposedLoan ? "1 offer ready to review" : "No active loan"}
               </p>
             </>
           )}
@@ -437,7 +471,9 @@ export default function DashboardPage() {
                 ? onChainEligibility.reason
                 : eligibility.reason
             }
-            loanStatus={proposedLoan ? 'offer_ready' : activeLoan ? 'active_loan' : null}
+            loanStatus={
+              proposedLoan ? "offer_ready" : activeLoan ? "active_loan" : null
+            }
           />
         </div>
 
@@ -448,7 +484,8 @@ export default function DashboardPage() {
                 Repayment Track Record
               </h2>
               <p className="text-xs text-[#5C6260] mt-0.5">
-                Every settled loan raises your future borrowing limit automatically
+                Every settled loan raises your future borrowing limit
+                automatically
               </p>
             </div>
             <Award className="w-5 h-5 text-[#15803D] shrink-0" />
@@ -458,8 +495,8 @@ export default function DashboardPage() {
             <div className="py-8 px-4 text-center border border-dashed border-[#E2E7E4] rounded-xl bg-[#F7F8F9]">
               <p className="text-sm text-[#5C6260]">
                 {wallet.connected
-                  ? 'No completed loans yet. Once you borrow and finish repaying through QR sales, your trust badge appears here.'
-                  : 'Connect your account to view your repayment history.'}
+                  ? "No completed loans yet. Once you borrow and finish repaying through QR sales, your trust badge appears here."
+                  : "Connect your account to view your repayment history."}
               </p>
             </div>
           ) : (
@@ -471,7 +508,8 @@ export default function DashboardPage() {
                 >
                   <div>
                     <p className="text-sm font-semibold text-[#151619]">
-                      Plan #{cp.loanId} · ${cp.principalUSD8.toFixed(2)} Paid in Full
+                      Plan #{cp.loanId} · ${cp.principalUSD8.toFixed(2)} Paid in
+                      Full
                     </p>
                     <p className="text-xs text-[#5C6260] font-mono tabular-nums mt-0.5">
                       Settled in {cp.daysToRepay} days · Zero late penalties
@@ -531,8 +569,8 @@ export default function DashboardPage() {
           <div className="py-12 px-6 text-center space-y-3">
             <p className="text-sm text-[#5C6260]">
               {wallet.connected
-                ? 'No QR sales recorded yet. Record your first sale to start building credit.'
-                : 'Connect your account to view your shop sales.'}
+                ? "No QR sales recorded yet. Record your first sale to start building credit."
+                : "Connect your account to view your shop sales."}
             </p>
             {wallet.connected && (
               <Link
@@ -558,16 +596,26 @@ export default function DashboardPage() {
               </thead>
               <tbody className="divide-y divide-[#E2E7E4] text-sm">
                 {sales.slice(0, 8).map((sale) => {
-                  const matchedReceipt = receipts.find((r) => r.txHash === sale.txHash);
+                  const matchedReceipt = receipts.find(
+                    (r) => r.txHash === sale.txHash,
+                  );
                   return (
-                    <tr key={sale.id} className="hover:bg-[#F7F8F9]/75 transition-colors">
+                    <tr
+                      key={sale.id}
+                      className="hover:bg-[#F7F8F9]/75 transition-colors"
+                    >
                       <td className="py-3 px-6">
-                        <p className="font-medium text-[#151619]">{sale.customerLabel}</p>
+                        <p className="font-medium text-[#151619]">
+                          {sale.customerLabel}
+                        </p>
                         <p className="text-xs text-[#636966]">
-                          {new Date(sale.timestamp).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                          })}
+                          {new Date(sale.timestamp).toLocaleDateString(
+                            "en-US",
+                            {
+                              month: "short",
+                              day: "numeric",
+                            },
+                          )}
                         </p>
                       </td>
                       <td className="py-3 px-6 text-right font-mono tabular-nums font-medium text-[#151619]">
@@ -576,7 +624,7 @@ export default function DashboardPage() {
                       <td className="py-3 px-6 text-right font-mono tabular-nums text-[#B45309]">
                         {sale.repaidDeductedUSD8 > 0
                           ? `-$${sale.repaidDeductedUSD8.toFixed(2)}`
-                          : '$0.00'}
+                          : "$0.00"}
                       </td>
                       <td className="py-3 px-6 text-right font-mono tabular-nums font-semibold text-[#15803D]">
                         ${sale.netToShopUSD8.toFixed(2)}
@@ -588,19 +636,20 @@ export default function DashboardPage() {
                             openReceipt(
                               matchedReceipt ?? {
                                 id: `rcpt-${sale.id}`,
-                                kind: 'sale',
+                                kind: "sale",
                                 title: `QR Sale · ${sale.customerLabel}`,
                                 amountUSD8: sale.amountUSD8,
                                 repaidDeductedUSD8: sale.repaidDeductedUSD8,
                                 netAmountUSD8: sale.netToShopUSD8,
                                 counterpartyName: activeShopName,
                                 counterpartyWallet: sale.shop,
-                                erc8004Verified: isERC8004Verified(activeShopName),
+                                erc8004Verified:
+                                  isERC8004Verified(activeShopName),
                                 proofHash: sale.customerIdHash,
                                 txHash: sale.txHash,
-                                relayMode: 'qday-onchain-relay',
+                                relayMode: "qday-onchain-relay",
                                 timestamp: sale.timestamp,
-                              }
+                              },
                             )
                           }
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#151619] hover:bg-[#E8FAF0] border border-[#E2E7E4] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
